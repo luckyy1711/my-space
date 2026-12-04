@@ -23,7 +23,7 @@ const PROJECTS = [
     name: 'LOCK IN',
     desc: 'Personal daily habit tracker and productivity system.',
     category: 'Productivity',
-    url: 'https://example.com/lock-in', // ← change this
+    url: './Projects/lock-in/index.html', // Local project page inside this repository
     status: 'active',
     icon: 'LI',
     featured: true,
