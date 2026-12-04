@@ -1,0 +1,1819 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LOCK IN — 2027</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#121315',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#27272A',
+        'light-on-primary-container': '#8F8E91',
+        'light-secondary': '#5F5E5F',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2DFE0',
+        'light-on-secondary-container': '#636263',
+        'light-tertiary': '#16120F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#2B2623',
+        'light-on-tertiary-container': '#958C88',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FDF8F8',
+        'light-on-background': '#1C1B1C',
+        'light-surface': '#FDF8F8',
+        'light-surface-dim': '#DDD9D9',
+        'light-surface-bright': '#FDF8F8',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F3F2',
+        'light-surface-container': '#F1EDED',
+        'light-surface-container-high': '#EBE7E7',
+        'light-surface-container-highest': '#E5E2E1',
+        'light-on-surface': '#1C1B1C',
+        'light-surface-variant': '#E4E1E7',
+        'light-on-surface-variant': '#46464B',
+        'light-outline': '#77767B',
+        'light-outline-variant': '#C7C6CB',
+        'light-inverse-surface': '#313030',
+        'light-inverse-on-surface': '#F4F0EF',
+        'light-inverse-primary': '#C8C6C9',
+        'dark-primary': '#C8C6C9',
+        'dark-on-primary': '#303033',
+        'dark-primary-container': '#27272A',
+        'dark-on-primary-container': '#8F8E91',
+        'dark-secondary': '#C9C6C7',
+        'dark-on-secondary': '#313031',
+        'dark-secondary-container': '#474648',
+        'dark-on-secondary-container': '#B7B4B6',
+        'dark-tertiary': '#CEC5C0',
+        'dark-on-tertiary': '#352F2C',
+        'dark-tertiary-container': '#2B2623',
+        'dark-on-tertiary-container': '#958C88',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#141313',
+        'dark-on-background': '#E5E2E1',
+        'dark-surface': '#141313',
+        'dark-surface-dim': '#141313',
+        'dark-surface-bright': '#3A3939',
+        'dark-surface-container-lowest': '#0E0E0E',
+        'dark-surface-container-low': '#1C1B1C',
+        'dark-surface-container': '#201F20',
+        'dark-surface-container-high': '#2B2A2A',
+        'dark-surface-container-highest': '#353435',
+        'dark-on-surface': '#E5E2E1',
+        'dark-surface-variant': '#46464B',
+        'dark-on-surface-variant': '#C7C6CB',
+        'dark-outline': '#919095',
+        'dark-outline-variant': '#46464B',
+        'dark-inverse-surface': '#E5E2E1',
+        'dark-inverse-on-surface': '#313030',
+        'dark-inverse-primary': '#5F5E61',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Source Code Pro"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-md': ['11px', { lineHeight: '16px', letterSpacing: '0.75px', fontWeight: '500' }],
+        'label-sm': ['10px', { lineHeight: '14px', letterSpacing: '1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+        'progress-sweep': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'progress-sweep': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'progress-sweep': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;500;600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+
+    /* Subtle Nothing OS dot-matrix background texture */
+    .os-dot-grid {
+      background-image: radial-gradient(circle, currentColor 1px, transparent 1px);
+      background-size: 24px 24px;
+      animation: dotDrift 40s linear infinite;
+    }
+
+    @keyframes dotDrift {
+      0% { background-position: 0 0; }
+      100% { background-position: 24px 24px; }
+    }
+
+    /* View transition */
+    .view-enter {
+      animation: viewFadeSlide 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes viewFadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Checkbox pop & SVG checkmark draw */
+    .check-pop {
+      animation: checkPop 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes checkPop {
+      0% { transform: scale(0.85); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    /* Completion ring pulse */
+    .ring-complete-pulse {
+      animation: ringPulse 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes ringPulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.85; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Animated SVG progress ring */
+    .progress-ring-circle {
+      transition: stroke-dashoffset 500ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: rotate(-90deg);
+    }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .os-dot-grid,
+      .view-enter,
+      .check-pop,
+      .ring-complete-pulse {
+        animation: none !important;
+      }
+      .progress-ring-circle,
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary dark:selection:bg-dark-primary dark:selection:text-dark-on-primary">
+
+  <!-- Root OS Shell -->
+  <div class="relative min-h-[1024px] flex flex-col pb-24 md:pb-12" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Subtle Dot Matrix Backdrop -->
+    <div class="pointer-events-none fixed inset-0 os-dot-grid opacity-[0.04] text-light-on-surface dark:text-dark-on-surface" aria-hidden="true"></div>
+
+    <!-- Top OS Status & Navigation Bar -->
+    <header class="sticky top-0 z-30 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+
+        <!-- Brand & Live Telemetry -->
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary rounded-sm">
+            <span id="os-status-dot" class="w-2.5 h-2.5 rounded-full border border-light-primary dark:border-dark-primary transition-colors duration-state-change"></span>
+            <span class="font-label text-label-lg uppercase tracking-widest text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">LOCK IN // 2027</span>
+          </button>
+          <span class="hidden sm:inline-block text-light-outline-variant dark:text-dark-outline-variant" aria-hidden="true">|</span>
+          <span id="header-date-telemetry" class="hidden sm:inline-block font-label text-label-md uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="label-md"></span>
+        </div>
+
+        <!-- Desktop Segmented Navigation -->
+        <nav aria-label="Primary OS views" class="hidden md:flex items-center gap-1 p-1 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low" data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+          <button type="button" data-nav="today" class="nav-tab px-4 py-1.5 rounded-full font-label text-label-md uppercase tracking-wider transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Today</span>
+          </button>
+          <button type="button" data-nav="calendar" class="nav-tab px-4 py-1.5 rounded-full font-label text-label-md uppercase tracking-wider transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Calendar</span>
+          </button>
+          <button type="button" data-nav="stats" class="nav-tab px-4 py-1.5 rounded-full font-label text-label-md uppercase tracking-wider transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Stats</span>
+          </button>
+          <button type="button" data-nav="goals" class="nav-tab px-4 py-1.5 rounded-full font-label text-label-md uppercase tracking-wider transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Goals</span>
+          </button>
+          <button type="button" data-nav="system" class="nav-tab px-4 py-1.5 rounded-full font-label text-label-md uppercase tracking-wider transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">System</span>
+          </button>
+        </nav>
+
+        <!-- Theme Polarity Toggle & Autosave Indicator -->
+        <div class="flex items-center gap-2">
+          <span id="autosave-badge" class="hidden sm:inline-flex items-center gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-on-surface-variant dark:bg-dark-on-surface-variant"></span>
+            <span data-design-text-token="label-sm">LOCAL</span>
+          </span>
+          <button id="theme-toggle-btn" type="button" aria-label="Toggle monochrome light or dark mode" title="Toggle monochrome theme" class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change active:scale-95">
+            <span id="theme-toggle-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">contrast</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main OS Workspace -->
+    <main id="os-main" class="relative z-10 flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-8 flex flex-col gap-8">
+
+      <!-- ==================== VIEW: TODAY ==================== -->
+      <section id="view-today" class="view-panel flex flex-col gap-8">
+
+        <!-- Active Date Banner (shown when editing a past/future date) -->
+        <div id="past-date-banner" class="hidden rounded-md border border-light-outline dark:border-dark-outline bg-light-surface-container-high dark:bg-dark-surface-container-high px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface dark:text-dark-on-surface" aria-hidden="true">history</span>
+            <span class="font-label text-label-md uppercase tracking-wider text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">
+              Editing log for <strong id="past-date-label" class="tabular-nums"></strong>
+            </span>
+          </div>
+          <button id="jump-today-btn" type="button" class="px-3.5 py-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm uppercase tracking-wider hover:opacity-90 active:scale-95 transition-transform duration-state-change">
+            <span data-design-text-token="label-sm">Return to Today</span>
+          </button>
+        </div>
+
+        <!-- Dashboard Hero: Greeting, Quote & Telemetry -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+          <!-- Left: Greeting & Quote -->
+          <div class="lg:col-span-7 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-6 flex flex-col justify-between gap-6">
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span id="today-date-label" class="font-label text-label-md uppercase tracking-widest text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="label-md">2026.12.04</span>
+                <span id="completion-status-chip" class="px-2.5 py-0.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">IN PROGRESS</span>
+              </div>
+              <h1 id="today-greeting" class="font-headline text-display-lg-mobile sm:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="display-lg">Good morning.</h1>
+            </div>
+
+            <div class="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-start justify-between gap-4">
+              <blockquote id="daily-quote" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-md">
+                &#34;Discipline is choosing between what you want now and what you want most.&#34;
+              </blockquote>
+              <button id="next-quote-btn" type="button" aria-label="Next quote" title="Cycle quote" class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: 3-Metric Telemetry Strip -->
+          <div class="lg:col-span-5 grid grid-cols-3 lg:grid-cols-2 gap-4">
+
+            <!-- Daily Progress Ring -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="col-span-3 sm:col-span-1 lg:col-span-2 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-5 flex items-center justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-md uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Daily Progress</span>
+                <div class="flex items-baseline gap-1.5">
+                  <span id="today-percent-num" class="font-headline text-headline-lg tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">0%</span>
+                </div>
+                <span id="today-protocol-msg" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Every day counts.</span>
+              </div>
+              <div id="progress-ring-wrapper" class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+                <svg class="w-16 h-16" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="3" class="text-light-outline-variant dark:text-dark-outline-variant opacity-40"></circle>
+                  <circle id="today-progress-ring" cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" class="progress-ring-circle text-light-primary dark:text-dark-primary"></circle>
+                </svg>
+                <span id="ring-check-icon" class="material-symbols-outlined text-[20px] absolute text-light-primary dark:text-dark-primary opacity-0 transition-opacity duration-surface-enter" aria-hidden="true">check</span>
+              </div>
+            </article>
+
+            <!-- Habit Count -->
+            <article class="col-span-3 sm:col-span-1 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-5 flex flex-col justify-between gap-2">
+              <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Completed</span>
+              <p id="today-habit-count" class="font-headline text-headline-md tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">0 / 0</p>
+              <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+                <div id="today-habit-bar" class="h-full rounded-full bg-light-primary dark:bg-dark-primary transition-transform duration-progress-sweep ease-progress-sweep origin-left" style="transform: scaleX(0);"></div>
+              </div>
+            </article>
+
+            <!-- Streak -->
+            <article class="col-span-3 sm:col-span-1 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-5 flex flex-col justify-between gap-2">
+              <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Streak</span>
+              <p id="today-streak-count" class="font-headline text-headline-md tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">0 DAYS</p>
+              <span id="today-best-streak" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="label-sm">BEST: 0D</span>
+            </article>
+
+          </div>
+        </div>
+
+        <!-- Daily Check-In + Reflection Split -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left 7 Cols: Editable Habits Protocol -->
+          <div class="lg:col-span-7 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-6 flex flex-col gap-5">
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Daily Protocol</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Check off habits, reorder, or customize your stack.</p>
+              </div>
+              <button id="toggle-add-habit-btn" type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-md uppercase tracking-wider hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high active:scale-95 transition-transform duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                <span data-design-text-token="label-md">Add habit</span>
+              </button>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div id="category-filter-bar" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter habits by category">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Inline Add Habit Form (collapsible) -->
+            <form id="add-habit-form" class="hidden rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest p-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+              <label class="flex-1 flex flex-col gap-1">
+                <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Habit Title</span>
+                <input id="new-habit-title" type="text" required placeholder="e.g. Read 20 pages of technical book" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-0 focus:outline-none">
+              </label>
+              <label class="sm:w-40 flex flex-col gap-1">
+                <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Category</span>
+                <select id="new-habit-category" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0 focus:outline-none">
+                  <option value="Academics">Academics</option>
+                  <option value="Fitness">Fitness</option>
+                  <option value="Skills">Skills</option>
+                  <option value="Money">Money</option>
+                  <option value="Discipline">Discipline</option>
+                  <option value="Personal Growth">Personal Growth</option>
+                </select>
+              </label>
+              <div class="flex items-center gap-2">
+                <button type="submit" class="px-4 py-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md uppercase tracking-wider hover:opacity-90 active:scale-95 transition-transform duration-state-change">
+                  <span data-design-text-token="label-md">Save</span>
+                </button>
+                <button id="cancel-add-habit-btn" type="button" class="px-3 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                  <span data-design-text-token="label-md">Cancel</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Habit List -->
+            <ul id="habit-list" class="flex flex-col gap-2" aria-label="Daily habits">
+              <!-- Populated by JS -->
+            </ul>
+
+          </div>
+
+          <!-- Right 5 Cols: 2-Minute Daily Reflection -->
+          <div class="lg:col-span-5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-6 flex flex-col gap-5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Reflection</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Close the loop in 2 minutes.</p>
+              </div>
+              <span id="reflection-saved-time" class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="label-sm">AUTOSAVED</span>
+            </div>
+
+            <div class="flex flex-col gap-4">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">What went well</span>
+                <textarea id="ref-went-well" rows="2" placeholder="One concrete win from today..." class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-0 focus:outline-none resize-none"></textarea>
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">What to improve</span>
+                <textarea id="ref-improve" rows="2" placeholder="One friction point to eliminate..." class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-0 focus:outline-none resize-none"></textarea>
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Gratitude</span>
+                <input id="ref-gratitude" type="text" placeholder="Something worth appreciating today..." class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-0 focus:outline-none">
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Tomorrow&#39;s Priority</span>
+                <input id="ref-priority" type="text" placeholder="Single non-negotiable outcome..." class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-0 focus:outline-none">
+              </label>
+
+              <div class="flex flex-col gap-2">
+                <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Mood (Optional)</span>
+                <div id="mood-selector" class="flex flex-wrap gap-1.5" role="group" aria-label="Optional mood selector">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: CALENDAR ==================== -->
+      <section id="view-calendar" class="view-panel hidden flex flex-col gap-6">
+        <div class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-6 flex flex-col gap-6">
+
+          <!-- Month Header -->
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Archive &amp; Continuity</span>
+              <h2 id="calendar-month-title" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">December 2026</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="cal-prev-btn" type="button" aria-label="Previous month" class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high active:scale-95 transition-transform duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+              </button>
+              <button id="cal-today-btn" type="button" class="px-3.5 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container font-label text-label-md uppercase tracking-wider hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                <span data-design-text-token="label-md">Today</span>
+              </button>
+              <button id="cal-next-btn" type="button" aria-label="Next month" class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high active:scale-95 transition-transform duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Weekday Headers -->
+          <div class="grid grid-cols-7 gap-2 text-center">
+            <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant py-1">Mon</span>
+            <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant py-1">Tue</span>
+            <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant py-1">Wed</span>
+            <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant py-1">Thu</span>
+            <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant py-1">Fri</span>
+            <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant py-1">Sat</span>
+            <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant py-1">Sun</span>
+          </div>
+
+          <!-- Calendar Grid -->
+          <div id="calendar-grid" class="grid grid-cols-7 gap-2">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Legend -->
+          <div class="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-4 font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant"></span> 0%</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-light-outline dark:bg-dark-outline opacity-50"></span> 1–69%</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary opacity-80"></span> 70–99%</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary"></span> 100%</span>
+            </div>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Select any date to inspect or edit its check-in.</span>
+          </div>
+        </div>
+
+        <!-- Selected Date Inspector -->
+        <div id="calendar-day-inspector" class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <span id="cal-selected-date-label" class="font-label text-label-md uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="label-md">2026.12.04</span>
+            <p id="cal-selected-summary" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">Select a day to view details.</p>
+            <p id="cal-selected-reflection" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose" data-design-text-token="body-sm"></p>
+          </div>
+          <button id="cal-open-day-btn" type="button" class="shrink-0 px-5 py-2.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md uppercase tracking-wider hover:opacity-90 active:scale-95 transition-transform duration-state-change">
+            <span data-design-text-token="label-md">Open &amp; Edit Day</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: STATS ==================== -->
+      <section id="view-stats" class="view-panel hidden flex flex-col gap-6">
+
+        <!-- 4 Telemetry KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <article class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-5 flex flex-col gap-1.5">
+            <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">7-Day Average</span>
+            <p id="stat-weekly-avg" class="font-headline text-headline-lg tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">0%</p>
+          </article>
+          <article class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-5 flex flex-col gap-1.5">
+            <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">30-Day Average</span>
+            <p id="stat-monthly-avg" class="font-headline text-headline-lg tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">0%</p>
+          </article>
+          <article class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-5 flex flex-col gap-1.5">
+            <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">100% Days</span>
+            <p id="stat-completed-days" class="font-headline text-headline-lg tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">0</p>
+          </article>
+          <article class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-5 flex flex-col gap-1.5">
+            <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Best Streak</span>
+            <p id="stat-best-streak" class="font-headline text-headline-lg tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">0D</p>
+          </article>
+        </div>
+
+        <!-- 14-Day Monochrome Bar Chart -->
+        <div class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-6 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">14-Day Execution Trend</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Daily completion percentage over the last two weeks.</p>
+            </div>
+            <span id="chart-hover-readout" class="font-label text-label-md tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">LAST 14 DAYS</span>
+          </div>
+          <div id="stats-bar-chart" class="h-44 flex items-end gap-1.5 sm:gap-2 pt-4 border-b border-light-outline-variant dark:border-dark-outline-variant pb-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Strongest / Weakest Habits & Category Balance -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-6 flex flex-col gap-4">
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Habit Reliability (30D)</h2>
+            <div id="stats-habit-ranking" class="flex flex-col gap-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-6 flex flex-col gap-4">
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Category Balance</h2>
+            <div id="stats-category-breakdown" class="flex flex-col gap-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== VIEW: GOALS & JOURNAL ==================== -->
+      <section id="view-goals" class="view-panel hidden flex flex-col gap-8">
+
+        <!-- Monthly Goals -->
+        <div class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-6 flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Monthly Goals</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Set concrete targets with hard deadlines.</p>
+            </div>
+            <button id="toggle-add-goal-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container font-label text-label-md uppercase tracking-wider hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high active:scale-95 transition-transform duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-md">New goal</span>
+            </button>
+          </div>
+
+          <form id="add-goal-form" class="hidden rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <label class="sm:col-span-5 flex flex-col gap-1">
+              <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Goal Title</span>
+              <input id="new-goal-title" type="text" required placeholder="e.g. Ship v1.0 portfolio" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0 focus:outline-none">
+            </label>
+            <label class="sm:col-span-4 flex flex-col gap-1">
+              <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Deadline</span>
+              <input id="new-goal-deadline" type="date" required class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 font-label text-label-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0 focus:outline-none">
+            </label>
+            <div class="sm:col-span-3 flex items-center gap-2">
+              <button type="submit" class="flex-1 px-4 py-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md uppercase tracking-wider">Add</button>
+              <button id="cancel-add-goal-btn" type="button" class="px-3 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md uppercase">Cancel</button>
+            </div>
+          </form>
+
+          <div id="goals-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Dated Journal -->
+        <div class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-6 flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Journal Archive</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Write, search, and revisit dated entries.</p>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="journal-search-input" type="search" placeholder="Search entries..." class="w-full rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest pl-9 pr-4 py-2 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-0 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- New Journal Entry Composer -->
+          <form id="add-journal-form" class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest p-4 flex flex-col gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <input id="new-journal-title" type="text" required placeholder="Entry title..." class="sm:col-span-8 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0 focus:outline-none">
+              <input id="new-journal-date" type="date" required class="sm:col-span-4 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 font-label text-label-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0 focus:outline-none">
+            </div>
+            <textarea id="new-journal-body" rows="3" required placeholder="Capture observations, lessons, or decisions..." class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0 focus:outline-none resize-none"></textarea>
+            <div class="flex justify-end">
+              <button type="submit" class="px-5 py-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md uppercase tracking-wider hover:opacity-90 active:scale-95 transition-transform duration-state-change">
+                <span data-design-text-token="label-md">Save Entry</span>
+              </button>
+            </div>
+          </form>
+
+          <div id="journal-list" class="flex flex-col gap-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== VIEW: SYSTEM ==================== -->
+      <section id="view-system" class="view-panel hidden flex flex-col gap-6">
+        <div class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-6 flex flex-col gap-6">
+
+          <div>
+            <span class="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">On-Device Storage &amp; Privacy</span>
+            <h2 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface mt-1" data-design-text-token="headline-lg">System Control</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-2 max-w-prose" data-design-text-token="body-md">
+              LOCK IN 2027 runs 100% locally in your browser. Zero accounts, zero cloud databases, zero analytics or tracking. Your habits, reflections, goals, and journal entries remain on this device.
+            </p>
+          </div>
+
+          <!-- Storage Telemetry -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+            <div class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-4">
+              <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Storage Engine</span>
+              <p class="font-headline text-headline-sm mt-1">localStorage (Offline)</p>
+            </div>
+            <div class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-4">
+              <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Days Logged</span>
+              <p id="sys-days-logged" class="font-headline text-headline-sm tabular-nums mt-1">0</p>
+            </div>
+            <div class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-4">
+              <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Payload Size</span>
+              <p id="sys-storage-size" class="font-headline text-headline-sm tabular-nums mt-1">0 KB</p>
+            </div>
+          </div>
+
+          <!-- Backup & Restore -->
+          <div class="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center gap-3">
+            <button id="export-json-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md uppercase tracking-wider hover:opacity-90 active:scale-95 transition-transform duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+              <span data-design-text-token="label-md">Export JSON Backup</span>
+            </button>
+
+            <label class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-md uppercase tracking-wider hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload</span>
+              <span data-design-text-token="label-md">Import JSON</span>
+              <input id="import-json-input" type="file" accept=".json,application/json" class="sr-only">
+            </label>
+          </div>
+
+          <p id="system-feedback-msg" class="hidden font-label text-label-md text-light-on-surface dark:text-dark-on-surface"></p>
+
+          <!-- Confirmed Reset Zone -->
+          <div class="pt-6 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+            <span class="font-label text-label-sm uppercase tracking-wider text-light-error dark:text-dark-error">Danger Zone</span>
+            <div class="flex flex-wrap items-center gap-3">
+              <button id="reset-trigger-btn" type="button" class="px-5 py-2.5 rounded-full border border-light-error dark:border-dark-error text-light-error dark:text-dark-error font-label text-label-md uppercase tracking-wider hover:opacity-80">
+                <span data-design-text-token="label-md">Reset All Data</span>
+              </button>
+              <div id="reset-confirm-group" class="hidden flex flex-wrap items-center gap-2">
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Permanently erase all habits, logs, goals, and journal entries?</span>
+                <button id="reset-confirm-btn" type="button" class="px-4 py-2 rounded-full bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error font-label text-label-md uppercase tracking-wider">
+                  Confirm Wipe
+                </button>
+                <button id="reset-cancel-btn" type="button" class="px-4 py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md uppercase tracking-wider">
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mobile Sticky Bottom Navigation Dock -->
+    <nav aria-label="Mobile OS navigation" class="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-2 py-2 flex items-center justify-around">
+      <button type="button" data-nav="today" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+        <span class="font-label text-label-sm uppercase">Today</span>
+      </button>
+      <button type="button" data-nav="calendar" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+        <span class="font-label text-label-sm uppercase">Calendar</span>
+      </button>
+      <button type="button" data-nav="stats" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+        <span class="font-label text-label-sm uppercase">Stats</span>
+      </button>
+      <button type="button" data-nav="goals" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">flag</span>
+        <span class="font-label text-label-sm uppercase">Goals</span>
+      </button>
+      <button type="button" data-nav="system" class="mobile-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+        <span class="font-label text-label-sm uppercase">System</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'lockin_2027_os_v1';
+      var CATEGORIES = ['All', 'Academics', 'Fitness', 'Skills', 'Money', 'Discipline', 'Personal Growth'];
+      var MOODS = ['Focused', 'Steady', 'Tired', 'Restless', 'Clear'];
+      var QUOTES = [
+        '"Discipline is choosing between what you want now and what you want most."',
+        '"You do not rise to the level of your goals. You fall to the level of your systems."',
+        '"Small daily disciplines compound into undeniable results."',
+        '"Control the controllable. Execute the protocol."',
+        '"Consistency is louder than intensity."'
+      ];
+
+      function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+      function toISODate(d) {
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      function addDays(iso, delta) {
+        var parts = iso.split('-').map(Number);
+        var d = new Date(parts[0], parts[1] - 1, parts[2]);
+        d.setDate(d.getDate() + delta);
+        return toISODate(d);
+      }
+
+      function formatDisplayDate(iso) {
+        var parts = iso.split('-').map(Number);
+        var d = new Date(parts[0], parts[1] - 1, parts[2]);
+        var days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+        var months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+        return days[d.getDay()] + ' · ' + pad2(d.getDate()) + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+      }
+
+      function safeReadStorage() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeWriteStorage(data) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function createSeedState() {
+        var today = toISODate(new Date());
+        var habits = [
+          { id: 'h1', title: '90-minute deep study block', category: 'Academics' },
+          { id: 'h2', title: 'Strength or conditioning session (45m)', category: 'Fitness' },
+          { id: 'h3', title: 'Deliberate skill practice (30m)', category: 'Skills' },
+          { id: 'h4', title: 'Zero impulse spending & expense log', category: 'Money' },
+          { id: 'h5', title: 'No social media before noon', category: 'Discipline' },
+          { id: 'h6', title: 'Read 15 pages non-fiction', category: 'Personal Growth' }
+        ];
+
+        var logs = {};
+        var patterns = [
+          ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+          ['h1', 'h2', 'h4', 'h5', 'h6'],
+          ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+          ['h1', 'h3', 'h5'],
+          ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+          ['h1', 'h2', 'h3', 'h4', 'h5'],
+          ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+          ['h1', 'h2', 'h4', 'h5', 'h6'],
+          ['h2', 'h3', 'h5', 'h6'],
+          ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+          ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+          ['h1', 'h2', 'h3', 'h5', 'h6'],
+          ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+          ['h1', 'h2', 'h5']
+        ];
+
+        for (var i = 1; i <= 14; i++) {
+          var dIso = addDays(today, -i);
+          var done = patterns[(i - 1) % patterns.length];
+          logs[dIso] = {
+            completedIds: done.slice(),
+            reflection: i <= 3 ? {
+              wentWell: 'Completed deep work block before checking messages.',
+              improve: 'Prepare workout gear the night before.',
+              gratitude: 'Quiet morning focus and steady energy.',
+              priority: 'Finish module 4 problem set.',
+              mood: 'Focused'
+            } : { wentWell: '', improve: '', gratitude: '', priority: '', mood: '' }
+          };
+        }
+
+        // Seed today with 2 completed so progress ring animates cleanly on load
+        logs[today] = {
+          completedIds: ['h1', 'h5'],
+          reflection: {
+            wentWell: '',
+            improve: '',
+            gratitude: '',
+            priority: '',
+            mood: 'Focused'
+          }
+        };
+
+        return {
+          habits: habits,
+          logs: logs,
+          goals: [
+            { id: 'g1', title: 'Complete 25/30 days above 80% protocol', deadline: addDays(today, 26), progress: 68 },
+            { id: 'g2', title: 'Build and ship 2 technical portfolio projects', deadline: addDays(today, 18), progress: 50 }
+          ],
+          journal: [
+            { id: 'j1', date: addDays(today, -1), title: 'System Calibration', body: 'Switched to morning-first deep work. Cutting phone checks before 12:00 doubled output.' },
+            { id: 'j2', date: addDays(today, -4), title: 'Weekly Reset', body: 'Energy is highest when sleep stays consistent at 7.5 hours. Keeping weekend wake time within 30 minutes.' }
+          ],
+          quoteIndex: 0,
+          theme: 'dark'
+        };
+      }
+
+      var state = safeReadStorage() || createSeedState();
+      safeWriteStorage(state);
+
+      var todayISO = toISODate(new Date());
+      var activeDateISO = todayISO;
+      var activeView = 'today';
+      var activeCategory = 'All';
+      var calendarCursor = new Date();
+      calendarCursor.setDate(1);
+      var selectedCalDateISO = todayISO;
+      var editingHabitId = null;
+
+      // Apply saved theme
+      function applyTheme() {
+        var html = document.documentElement;
+        if (state.theme === 'light') {
+          html.classList.remove('dark');
+        } else {
+          html.classList.add('dark');
+        }
+      }
+      applyTheme();
+
+      function saveAndRefresh(skipViewRender) {
+        safeWriteStorage(state);
+        var badge = document.getElementById('reflection-saved-time');
+        if (badge) {
+          var now = new Date();
+          badge.textContent = 'SAVED ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+        }
+        if (!skipViewRender) {
+          renderAll();
+        }
+      }
+
+      function ensureLog(iso) {
+        if (!state.logs[iso]) {
+          state.logs[iso] = {
+            completedIds: [],
+            reflection: { wentWell: '', improve: '', gratitude: '', priority: '', mood: '' }
+          };
+        }
+        return state.logs[iso];
+      }
+
+      function getCompletionForDate(iso) {
+        var total = state.habits.length;
+        if (total === 0) return { done: 0, total: 0, pct: 0 };
+        var log = state.logs[iso];
+        if (!log) return { done: 0, total: total, pct: 0 };
+        var validIds = {};
+        state.habits.forEach(function (h) { validIds[h.id] = true; });
+        var doneCount = 0;
+        log.completedIds.forEach(function (id) {
+          if (validIds[id]) doneCount++;
+        });
+        return {
+          done: doneCount,
+          total: total,
+          pct: Math.round((doneCount / total) * 100)
+        };
+      }
+
+      function computeStreaks() {
+        var current = 0;
+        var cursor = todayISO;
+        // If today isn't >= 70% yet, start checking from yesterday so active streak doesn't vanish mid-day
+        if (getCompletionForDate(cursor).pct < 70) {
+          cursor = addDays(cursor, -1);
+        }
+        while (getCompletionForDate(cursor).pct >= 70) {
+          current++;
+          cursor = addDays(cursor, -1);
+        }
+
+        // Compute best streak across all logged dates
+        var dates = Object.keys(state.logs).sort();
+        var best = current;
+        var run = 0;
+        var prev = null;
+        dates.forEach(function (d) {
+          if (getCompletionForDate(d).pct >= 70) {
+            if (prev && addDays(prev, 1) === d) {
+              run++;
+            } else {
+              run = 1;
+            }
+            if (run > best) best = run;
+            prev = d;
+          } else {
+            run = 0;
+            prev = null;
+          }
+        });
+
+        return { current: current, best: best };
+      }
+
+      // Animate numeric count
+      function animateNumber(el, target, suffix) {
+        if (!el) return;
+        var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReduced) {
+          el.textContent = target + (suffix || '');
+          return;
+        }
+        var start = parseInt(el.dataset.val || '0', 10);
+        if (isNaN(start)) start = 0;
+        el.dataset.val = String(target);
+        if (start === target) {
+          el.textContent = target + (suffix || '');
+          return;
+        }
+        var startTime = null;
+        var duration = 360;
+        function step(ts) {
+          if (!startTime) startTime = ts;
+          var p = Math.min(1, (ts - startTime) / duration);
+          var eased = 1 - Math.pow(1 - p, 3);
+          var val = Math.round(start + (target - start) * eased);
+          el.textContent = val + (suffix || '');
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      // ==================== NAVIGATION ====================
+      function switchView(viewName) {
+        activeView = viewName;
+        var panels = document.querySelectorAll('.view-panel');
+        panels.forEach(function (p) {
+          if (p.id === 'view-' + viewName) {
+            p.classList.remove('hidden');
+            p.classList.remove('view-enter');
+            void p.offsetWidth;
+            p.classList.add('view-enter');
+          } else {
+            p.classList.add('hidden');
+          }
+        });
+
+        document.querySelectorAll('.nav-tab').forEach(function (btn) {
+          var isActive = btn.dataset.nav === viewName;
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          if (isActive) {
+            btn.className = 'nav-tab px-4 py-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md uppercase tracking-wider transition-colors duration-state-change ease-state-change';
+          } else {
+            btn.className = 'nav-tab px-4 py-1.5 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md uppercase tracking-wider transition-colors duration-state-change ease-state-change';
+          }
+        });
+
+        document.querySelectorAll('.mobile-nav-tab').forEach(function (btn) {
+          var isActive = btn.dataset.nav === viewName;
+          if (isActive) {
+            btn.className = 'mobile-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-md text-light-on-surface dark:text-dark-on-surface bg-light-surface-container-high dark:bg-dark-surface-container-high';
+          } else {
+            btn.className = 'mobile-nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant';
+          }
+        });
+
+        if (viewName === 'calendar') renderCalendar();
+        if (viewName === 'stats') renderStats();
+        if (viewName === 'goals') renderGoalsAndJournal();
+        if (viewName === 'system') renderSystem();
+      }
+
+      // ==================== TODAY RENDER ====================
+      function renderToday() {
+        document.getElementById('header-date-telemetry').textContent = formatDisplayDate(todayISO);
+
+        var pastBanner = document.getElementById('past-date-banner');
+        if (activeDateISO !== todayISO) {
+          pastBanner.classList.remove('hidden');
+          document.getElementById('past-date-label').textContent = formatDisplayDate(activeDateISO);
+        } else {
+          pastBanner.classList.add('hidden');
+        }
+
+        document.getElementById('today-date-label').textContent = formatDisplayDate(activeDateISO);
+
+        var hr = new Date().getHours();
+        var greeting = hr < 12 ? 'Good morning.' : (hr < 18 ? 'Good afternoon.' : 'Good evening.');
+        document.getElementById('today-greeting').textContent = activeDateISO === todayISO ? greeting : 'Protocol Archive.';
+        document.getElementById('daily-quote').textContent = QUOTES[state.quoteIndex % QUOTES.length];
+
+        var comp = getCompletionForDate(activeDateISO);
+        var streaks = computeStreaks();
+
+        // Progress ring (r=26 => circumference = 163.36)
+        var circ = 163.36;
+        var offset = circ - (circ * comp.pct) / 100;
+        var ring = document.getElementById('today-progress-ring');
+        ring.style.strokeDashoffset = String(offset);
+
+        animateNumber(document.getElementById('today-percent-num'), comp.pct, '%');
+        document.getElementById('today-habit-count').textContent = comp.done + ' / ' + comp.total;
+        document.getElementById('today-habit-bar').style.transform = 'scaleX(' + (comp.total ? comp.done / comp.total : 0) + ')';
+        document.getElementById('today-streak-count').textContent = streaks.current + (streaks.current === 1 ? ' DAY' : ' DAYS');
+        document.getElementById('today-best-streak').textContent = 'BEST: ' + streaks.best + 'D';
+
+        var statusChip = document.getElementById('completion-status-chip');
+        var protoMsg = document.getElementById('today-protocol-msg');
+        var ringCheck = document.getElementById('ring-check-icon');
+        var osDot = document.getElementById('os-status-dot');
+        var ringWrapper = document.getElementById('progress-ring-wrapper');
+
+        if (comp.total > 0 && comp.pct === 100) {
+          statusChip.textContent = 'LOCKED IN';
+          statusChip.className = 'px-2.5 py-0.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm uppercase tracking-wider';
+          protoMsg.textContent = 'Protocol complete. Every day counts.';
+          ringCheck.classList.remove('opacity-0');
+          osDot.classList.add('bg-light-primary', 'dark:bg-dark-primary');
+          ringWrapper.classList.add('ring-complete-pulse');
+        } else {
+          statusChip.textContent = comp.pct >= 70 ? 'ON TRACK' : 'IN PROGRESS';
+          statusChip.className = 'px-2.5 py-0.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant';
+          protoMsg.textContent = 'Complete your daily stack.';
+          ringCheck.classList.add('opacity-0');
+          osDot.classList.remove('bg-light-primary', 'dark:bg-dark-primary');
+          ringWrapper.classList.remove('ring-complete-pulse');
+        }
+
+        // Category filter pills
+        var filterBar = document.getElementById('category-filter-bar');
+        filterBar.innerHTML = '';
+        CATEGORIES.forEach(function (cat) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          var isSel = activeCategory === cat;
+          btn.className = isSel
+            ? 'px-3 py-1 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm uppercase tracking-wider'
+            : 'px-3 py-1 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm uppercase tracking-wider';
+          btn.textContent = cat;
+          btn.addEventListener('click', function () {
+            activeCategory = cat;
+            renderToday();
+          });
+          filterBar.appendChild(btn);
+        });
+
+        // Habit list
+        var list = document.getElementById('habit-list');
+        list.innerHTML = '';
+        var log = ensureLog(activeDateISO);
+
+        var filtered = state.habits.filter(function (h) {
+          return activeCategory === 'All' || h.category === activeCategory;
+        });
+
+        if (filtered.length === 0) {
+          var empty = document.createElement('li');
+          empty.className = 'rounded border border-dashed border-light-outline-variant dark:border-dark-outline-variant p-6 text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant';
+          empty.textContent = state.habits.length === 0 ? 'No habits yet. Add your first habit above.' : 'No habits in this category.';
+          list.appendChild(empty);
+        } else {
+          filtered.forEach(function (habit) {
+            var idx = state.habits.findIndex(function (x) { return x.id === habit.id; });
+            var isDone = log.completedIds.indexOf(habit.id) !== -1;
+
+            var li = document.createElement('li');
+            li.className = 'group rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest px-3.5 py-3 flex items-center justify-between gap-3 transition-colors duration-state-change hover:border-light-outline dark:hover:border-dark-outline';
+
+            if (editingHabitId === habit.id) {
+              var editRow = document.createElement('form');
+              editRow.className = 'w-full flex flex-wrap items-center gap-2';
+              var titleInput = document.createElement('input');
+              titleInput.type = 'text';
+              titleInput.value = habit.title;
+              titleInput.required = true;
+              titleInput.className = 'flex-1 min-w-[160px] rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-2.5 py-1.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none';
+
+              var catSel = document.createElement('select');
+              catSel.className = 'rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface px-2.5 py-1.5 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface';
+              CATEGORIES.slice(1).forEach(function (c) {
+                var opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                if (c === habit.category) opt.selected = true;
+                catSel.appendChild(opt);
+              });
+
+              var saveBtn = document.createElement('button');
+              saveBtn.type = 'submit';
+              saveBtn.className = 'px-3 py-1.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm uppercase';
+              saveBtn.textContent = 'Save';
+
+              var cancelBtn = document.createElement('button');
+              cancelBtn.type = 'button';
+              cancelBtn.className = 'px-3 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm uppercase';
+              cancelBtn.textContent = 'Cancel';
+              cancelBtn.addEventListener('click', function () {
+                editingHabitId = null;
+                renderToday();
+              });
+
+              editRow.addEventListener('submit', function (ev) {
+                ev.preventDefault();
+                var val = titleInput.value.trim();
+                if (val) {
+                  habit.title = val;
+                  habit.category = catSel.value;
+                  editingHabitId = null;
+                  saveAndRefresh();
+                }
+              });
+
+              editRow.appendChild(titleInput);
+              editRow.appendChild(catSel);
+              editRow.appendChild(saveBtn);
+              editRow.appendChild(cancelBtn);
+              li.appendChild(editRow);
+            } else {
+              var left = document.createElement('label');
+              left.className = 'flex items-center gap-3 flex-1 min-w-0 cursor-pointer select-none';
+
+              var cb = document.createElement('input');
+              cb.type = 'checkbox';
+              cb.checked = isDone;
+              cb.className = 'w-5 h-5 rounded-sm border border-light-outline dark:border-dark-outline bg-transparent text-light-primary dark:text-dark-primary focus:ring-0 focus:ring-offset-0 cursor-pointer transition-transform duration-state-change active:scale-90';
+              cb.addEventListener('change', function () {
+                var pos = log.completedIds.indexOf(habit.id);
+                if (cb.checked && pos === -1) {
+                  log.completedIds.push(habit.id);
+                  cb.classList.add('check-pop');
+                } else if (!cb.checked && pos !== -1) {
+                  log.completedIds.splice(pos, 1);
+                }
+                saveAndRefresh();
+              });
+
+              var textWrap = document.createElement('div');
+              textWrap.className = 'flex flex-col min-w-0';
+              var titleSpan = document.createElement('span');
+              titleSpan.className = isDone
+                ? 'font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant line-through truncate'
+                : 'font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate';
+              titleSpan.textContent = habit.title;
+
+              var catSpan = document.createElement('span');
+              catSpan.className = 'font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant';
+              catSpan.textContent = habit.category;
+
+              textWrap.appendChild(titleSpan);
+              textWrap.appendChild(catSpan);
+              left.appendChild(cb);
+              left.appendChild(textWrap);
+
+              var actions = document.createElement('div');
+              actions.className = 'flex items-center gap-1 opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-state-change';
+
+              var upBtn = document.createElement('button');
+              upBtn.type = 'button';
+              upBtn.title = 'Move up';
+              upBtn.setAttribute('aria-label', 'Move habit up');
+              upBtn.disabled = idx === 0;
+              upBtn.className = 'p-1 rounded hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high disabled:opacity-30';
+              upBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">arrow_upward</span>';
+              upBtn.addEventListener('click', function () {
+                if (idx > 0) {
+                  var tmp = state.habits[idx - 1];
+                  state.habits[idx - 1] = state.habits[idx];
+                  state.habits[idx] = tmp;
+                  saveAndRefresh();
+                }
+              });
+
+              var downBtn = document.createElement('button');
+              downBtn.type = 'button';
+              downBtn.title = 'Move down';
+              downBtn.setAttribute('aria-label', 'Move habit down');
+              downBtn.disabled = idx === state.habits.length - 1;
+              downBtn.className = 'p-1 rounded hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high disabled:opacity-30';
+              downBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">arrow_downward</span>';
+              downBtn.addEventListener('click', function () {
+                if (idx < state.habits.length - 1) {
+                  var tmp = state.habits[idx + 1];
+                  state.habits[idx + 1] = state.habits[idx];
+                  state.habits[idx] = tmp;
+                  saveAndRefresh();
+                }
+              });
+
+              var editBtn = document.createElement('button');
+              editBtn.type = 'button';
+              editBtn.title = 'Edit habit';
+              editBtn.setAttribute('aria-label', 'Edit habit');
+              editBtn.className = 'p-1 rounded hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high';
+              editBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">edit</span>';
+              editBtn.addEventListener('click', function () {
+                editingHabitId = habit.id;
+                renderToday();
+              });
+
+              var delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.title = 'Delete habit';
+              delBtn.setAttribute('aria-label', 'Delete habit');
+              delBtn.className = 'p-1 rounded hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error';
+              delBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">delete</span>';
+              delBtn.addEventListener('click', function () {
+                state.habits.splice(idx, 1);
+                saveAndRefresh();
+              });
+
+              actions.appendChild(upBtn);
+              actions.appendChild(downBtn);
+              actions.appendChild(editBtn);
+              actions.appendChild(delBtn);
+
+              li.appendChild(left);
+              li.appendChild(actions);
+            }
+
+            list.appendChild(li);
+          });
+        }
+
+        // Reflection fields
+        var ref = log.reflection || { wentWell: '', improve: '', gratitude: '', priority: '', mood: '' };
+        document.getElementById('ref-went-well').value = ref.wentWell || '';
+        document.getElementById('ref-improve').value = ref.improve || '';
+        document.getElementById('ref-gratitude').value = ref.gratitude || '';
+        document.getElementById('ref-priority').value = ref.priority || '';
+
+        var moodWrap = document.getElementById('mood-selector');
+        moodWrap.innerHTML = '';
+        MOODS.forEach(function (m) {
+          var mBtn = document.createElement('button');
+          mBtn.type = 'button';
+          var isSelected = ref.mood === m;
+          mBtn.className = isSelected
+            ? 'px-3 py-1 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm uppercase tracking-wider'
+            : 'px-3 py-1 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm uppercase tracking-wider';
+          mBtn.textContent = m;
+          mBtn.addEventListener('click', function () {
+            var currentLog = ensureLog(activeDateISO);
+            currentLog.reflection.mood = currentLog.reflection.mood === m ? '' : m;
+            saveAndRefresh();
+          });
+          moodWrap.appendChild(mBtn);
+        });
+      }
+
+      // ==================== CALENDAR RENDER ====================
+      function renderCalendar() {
+        var year = calendarCursor.getFullYear();
+        var month = calendarCursor.getMonth();
+        var monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        document.getElementById('calendar-month-title').textContent = monthNames[month] + ' ' + year;
+
+        var grid = document.getElementById('calendar-grid');
+        grid.innerHTML = '';
+
+        var firstDay = new Date(year, month, 1);
+        var startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+        var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        for (var i = 0; i < startOffset; i++) {
+          var blank = document.createElement('div');
+          blank.className = 'h-14 sm:h-16 rounded border border-transparent';
+          grid.appendChild(blank);
+        }
+
+        for (var day = 1; day <= daysInMonth; day++) {
+          var iso = year + '-' + pad2(month + 1) + '-' + pad2(day);
+          var comp = getCompletionForDate(iso);
+          var isToday = iso === todayISO;
+          var isSelected = iso === selectedCalDateISO;
+
+          var cell = document.createElement('button');
+          cell.type = 'button';
+          var baseCls = 'h-14 sm:h-16 rounded border p-2 flex flex-col items-start justify-between transition-colors duration-state-change ';
+          if (isSelected) {
+            baseCls += 'border-light-primary dark:border-dark-primary bg-light-surface-container-high dark:bg-dark-surface-container-high';
+          } else {
+            baseCls += 'border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high';
+          }
+          cell.className = baseCls;
+
+          var topRow = document.createElement('div');
+          topRow.className = 'w-full flex items-center justify-between';
+
+          var numSpan = document.createElement('span');
+          numSpan.className = 'font-label text-label-md tabular-nums ' + (isToday ? 'underline underline-offset-4 font-semibold' : '');
+          numSpan.textContent = String(day);
+
+          var dot = document.createElement('span');
+          if (comp.pct === 100) {
+            dot.className = 'w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary';
+          } else if (comp.pct >= 70) {
+            dot.className = 'w-2.5 h-2.5 rounded-full bg-light-primary dark:bg-dark-primary opacity-75';
+          } else if (comp.pct > 0) {
+            dot.className = 'w-2.5 h-2.5 rounded-full bg-light-outline dark:bg-dark-outline opacity-50';
+          } else {
+            dot.className = 'w-2.5 h-2.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant';
+          }
+
+          topRow.appendChild(numSpan);
+          topRow.appendChild(dot);
+
+          var pctSpan = document.createElement('span');
+          pctSpan.className = 'font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant';
+          pctSpan.textContent = comp.done > 0 ? comp.pct + '%' : '—';
+
+          cell.appendChild(topRow);
+          cell.appendChild(pctSpan);
+
+          (function (targetIso) {
+            cell.addEventListener('click', function () {
+              selectedCalDateISO = targetIso;
+              renderCalendar();
+            });
+          })(iso);
+
+          grid.appendChild(cell);
+        }
+
+        // Update inspector
+        var selComp = getCompletionForDate(selectedCalDateISO);
+        var selLog = state.logs[selectedCalDateISO];
+        document.getElementById('cal-selected-date-label').textContent = formatDisplayDate(selectedCalDateISO);
+        document.getElementById('cal-selected-summary').textContent = selComp.done + ' of ' + selComp.total + ' habits completed (' + selComp.pct + '%)';
+        var refText = selLog && selLog.reflection && (selLog.reflection.wentWell || selLog.reflection.priority)
+          ? (selLog.reflection.wentWell || selLog.reflection.priority)
+          : 'No reflection logged for this date yet.';
+        document.getElementById('cal-selected-reflection').textContent = refText;
+      }
+
+      // ==================== STATS RENDER ====================
+      function renderStats() {
+        var sum7 = 0;
+        for (var i = 0; i < 7; i++) {
+          sum7 += getCompletionForDate(addDays(todayISO, -i)).pct;
+        }
+        var avg7 = Math.round(sum7 / 7);
+
+        var sum30 = 0;
+        var perfectDays = 0;
+        for (var j = 0; j < 30; j++) {
+          var p = getCompletionForDate(addDays(todayISO, -j)).pct;
+          sum30 += p;
+          if (p === 100) perfectDays++;
+        }
+        var avg30 = Math.round(sum30 / 30);
+        var streaks = computeStreaks();
+
+        animateNumber(document.getElementById('stat-weekly-avg'), avg7, '%');
+        animateNumber(document.getElementById('stat-monthly-avg'), avg30, '%');
+        animateNumber(document.getElementById('stat-completed-days'), perfectDays, '');
+        animateNumber(document.getElementById('stat-best-streak'), streaks.best, 'D');
+
+        // 14-day bar chart
+        var chart = document.getElementById('stats-bar-chart');
+        chart.innerHTML = '';
+        var readout = document.getElementById('chart-hover-readout');
+
+        for (var d = 13; d >= 0; d--) {
+          var iso = addDays(todayISO, -d);
+          var c = getCompletionForDate(iso);
+
+          var col = document.createElement('div');
+          col.className = 'flex-1 h-full flex flex-col justify-end items-center gap-1.5 group cursor-pointer';
+
+          var barWrap = document.createElement('div');
+          barWrap.className = 'w-full flex-1 flex items-end';
+
+          var bar = document.createElement('div');
+          bar.className = 'w-full rounded-t-sm bg-light-primary dark:bg-dark-primary transition-opacity duration-state-change ' + (c.pct === 100 ? 'opacity-100' : (c.pct > 0 ? 'opacity-60 group-hover:opacity-90' : 'opacity-15'));
+          bar.style.height = Math.max(6, c.pct) + '%';
+
+          var lbl = document.createElement('span');
+          lbl.className = 'font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant';
+          lbl.textContent = iso.slice(8);
+
+          barWrap.appendChild(bar);
+          col.appendChild(barWrap);
+          col.appendChild(lbl);
+
+          (function (dateStr, pctVal) {
+            col.addEventListener('mouseenter', function () {
+              readout.textContent = dateStr + ' · ' + pctVal + '%';
+            });
+            col.addEventListener('mouseleave', function () {
+              readout.textContent = 'LAST 14 DAYS';
+            });
+          })(iso, c.pct);
+
+          chart.appendChild(col);
+        }
+
+        // Habit Reliability (30D)
+        var rankingWrap = document.getElementById('stats-habit-ranking');
+        rankingWrap.innerHTML = '';
+        var habitStats = state.habits.map(function (h) {
+          var hits = 0;
+          for (var k = 0; k < 30; k++) {
+            var log = state.logs[addDays(todayISO, -k)];
+            if (log && log.completedIds.indexOf(h.id) !== -1) hits++;
+          }
+          return { title: h.title, pct: Math.round((hits / 30) * 100) };
+        }).sort(function (a, b) { return b.pct - a.pct; });
+
+        habitStats.forEach(function (item) {
+          var row = document.createElement('div');
+          row.className = 'flex flex-col gap-1';
+          row.innerHTML =
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate"></span>' +
+              '<span class="font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">' + item.pct + '%</span>' +
+            '</div>' +
+            '<div class="w-full h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">' +
+              '<div class="h-full rounded-full bg-light-primary dark:bg-dark-primary" style="width:' + item.pct + '%"></div>' +
+            '</div>';
+          row.querySelector('span').textContent = item.title;
+          rankingWrap.appendChild(row);
+        });
+
+        // Category Balance
+        var catWrap = document.getElementById('stats-category-breakdown');
+        catWrap.innerHTML = '';
+        CATEGORIES.slice(1).forEach(function (cat) {
+          var catHabits = state.habits.filter(function (h) { return h.category === cat; });
+          var pct = 0;
+          if (catHabits.length > 0) {
+            var hits = 0;
+            var possible = catHabits.length * 30;
+            for (var m = 0; m < 30; m++) {
+              var log = state.logs[addDays(todayISO, -m)];
+              if (log) {
+                catHabits.forEach(function (ch) {
+                  if (log.completedIds.indexOf(ch.id) !== -1) hits++;
+                });
+              }
+            }
+            pct = Math.round((hits / possible) * 100);
+          }
+          var row = document.createElement('div');
+          row.className = 'flex flex-col gap-1';
+          row.innerHTML =
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="font-label text-label-sm uppercase text-light-on-surface dark:text-dark-on-surface">' + cat + '</span>' +
+              '<span class="font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">' + pct + '%</span>' +
+            '</div>' +
+            '<div class="w-full h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">' +
+              '<div class="h-full rounded-full bg-light-primary dark:bg-dark-primary" style="width:' + pct + '%"></div>' +
+            '</div>';
+          catWrap.appendChild(row);
+        });
+      }
+
+      // ==================== GOALS & JOURNAL RENDER ====================
+      function renderGoalsAndJournal() {
+        var goalsGrid = document.getElementById('goals-grid');
+        goalsGrid.innerHTML = '';
+
+        if (state.goals.length === 0) {
+          var emptyG = document.createElement('p');
+          emptyG.className = 'col-span-full font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant';
+          emptyG.textContent = 'No active monthly goals. Add one above.';
+          goalsGrid.appendChild(emptyG);
+        } else {
+          state.goals.forEach(function (goal, idx) {
+            var card = document.createElement('article');
+            card.className = 'rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest p-4 flex flex-col gap-3';
+
+            var head = document.createElement('div');
+            head.className = 'flex items-start justify-between gap-2';
+            var titleEl = document.createElement('h3');
+            titleEl.className = 'font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface';
+            titleEl.textContent = goal.title;
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.setAttribute('aria-label', 'Delete goal');
+            delBtn.className = 'p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error';
+            delBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">close</span>';
+            delBtn.addEventListener('click', function () {
+              state.goals.splice(idx, 1);
+              saveAndRefresh();
+            });
+            head.appendChild(titleEl);
+            head.appendChild(delBtn);
+
+            var meta = document.createElement('div');
+            meta.className = 'flex items-center justify-between font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums';
+            meta.innerHTML = '<span>DEADLINE · ' + goal.deadline + '</span><span>' + goal.progress + '%</span>';
+
+            var slider = document.createElement('input');
+            slider.type = 'range';
+            slider.min = '0';
+            slider.max = '100';
+            slider.value = String(goal.progress);
+            slider.className = 'w-full accent-light-primary dark:accent-dark-primary cursor-pointer';
+            slider.addEventListener('input', function () {
+              goal.progress = parseInt(slider.value, 10);
+              meta.lastChild.textContent = goal.progress + '%';
+              safeWriteStorage(state);
+            });
+
+            card.appendChild(head);
+            card.appendChild(meta);
+            card.appendChild(slider);
+            goalsGrid.appendChild(card);
+          });
+        }
+
+        // Journal list
+        var query = (document.getElementById('journal-search-input').value || '').trim().toLowerCase();
+        var jList = document.getElementById('journal-list');
+        jList.innerHTML = '';
+
+        var entries = state.journal.slice().sort(function (a, b) {
+          return b.date.localeCompare(a.date);
+        }).filter(function (e) {
+          if (!query) return true;
+          return e.title.toLowerCase().indexOf(query) !== -1 ||
+                 e.body.toLowerCase().indexOf(query) !== -1 ||
+                 e.date.indexOf(query) !== -1;
+        });
+
+        if (entries.length === 0) {
+          var emptyJ = document.createElement('p');
+          emptyJ.className = 'font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant py-4 text-center';
+          emptyJ.textContent = query ? 'No matching entries found.' : 'No journal entries yet.';
+          jList.appendChild(emptyJ);
+        } else {
+          entries.forEach(function (entry) {
+            var card = document.createElement('article');
+            card.className = 'rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest p-4 flex flex-col gap-2';
+            card.innerHTML =
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">' + entry.date + '</span>' +
+                '<button type="button" aria-label="Delete entry" class="p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error"><span class="material-symbols-outlined text-[16px]">delete</span></button>' +
+              '</div>' +
+              '<h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface"></h3>' +
+              '<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty"></p>';
+            card.querySelector('h3').textContent = entry.title;
+            card.querySelector('p').textContent = entry.body;
+            card.querySelector('button').addEventListener('click', function () {
+              var i = state.journal.findIndex(function (x) { return x.id === entry.id; });
+              if (i !== -1) {
+                state.journal.splice(i, 1);
+                saveAndRefresh();
+              }
+            });
+            jList.appendChild(card);
+          });
+        }
+      }
+
+      // ==================== SYSTEM RENDER ====================
+      function renderSystem() {
+        document.getElementById('sys-days-logged').textContent = String(Object.keys(state.logs).length);
+        var bytes = new Blob([JSON.stringify(state)]).size;
+        document.getElementById('sys-storage-size').textContent = (bytes / 1024).toFixed(1) + ' KB';
+      }
+
+      function renderAll() {
+        renderToday();
+        if (activeView === 'calendar') renderCalendar();
+        if (activeView === 'stats') renderStats();
+        if (activeView === 'goals') renderGoalsAndJournal();
+        if (activeView === 'system') renderSystem();
+      }
+
+      // ==================== EVENT WIRING ====================
+      document.querySelectorAll('[data-nav]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchView(btn.dataset.nav);
+        });
+      });
+
+      document.getElementById('brand-home-btn').addEventListener('click', function () {
+        activeDateISO = todayISO;
+        switchView('today');
+        renderToday();
+      });
+
+      document.getElementById('theme-toggle-btn').addEventListener('click', function () {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        saveAndRefresh(true);
+      });
+
+      document.getElementById('next-quote-btn').addEventListener('click', function () {
+        state.quoteIndex = (state.quoteIndex + 1) % QUOTES.length;
+        saveAndRefresh();
+      });
+
+      document.getElementById('jump-today-btn').addEventListener('click', function () {
+        activeDateISO = todayISO;
+        renderToday();
+      });
+
+      // Add habit form
+      var addHabitForm = document.getElementById('add-habit-form');
+      document.getElementById('toggle-add-habit-btn').addEventListener('click', function () {
+        addHabitForm.classList.toggle('hidden');
+        if (!addHabitForm.classList.contains('hidden')) {
+          document.getElementById('new-habit-title').focus();
+        }
+      });
+      document.getElementById('cancel-add-habit-btn').addEventListener('click', function () {
+        addHabitForm.classList.add('hidden');
+      });
+      addHabitForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var title = document.getElementById('new-habit-title').value.trim();
+        var cat = document.getElementById('new-habit-category').value;
+        if (!title) return;
+        state.habits.push({ id: 'h_' + Date.now(), title: title, category: cat });
+        document.getElementById('new-habit-title').value = '';
+        addHabitForm.classList.add('hidden');
+        saveAndRefresh();
+      });
+
+      // Reflection autosave listeners
+      [
+        ['ref-went-well', 'wentWell'],
+        ['ref-improve', 'improve'],
+        ['ref-gratitude', 'gratitude'],
+        ['ref-priority', 'priority']
+      ].forEach(function (pair) {
+        document.getElementById(pair[0]).addEventListener('input', function (e) {
+          var log = ensureLog(activeDateISO);
+          log.reflection[pair[1]] = e.target.value;
+          saveAndRefresh(true);
+        });
+      });
+
+      // Calendar controls
+      document.getElementById('cal-prev-btn').addEventListener('click', function () {
+        calendarCursor.setMonth(calendarCursor.getMonth() - 1);
+        renderCalendar();
+      });
+      document.getElementById('cal-next-btn').addEventListener('click', function () {
+        calendarCursor.setMonth(calendarCursor.getMonth() + 1);
+        renderCalendar();
+      });
+      document.getElementById('cal-today-btn').addEventListener('click', function () {
+        calendarCursor = new Date();
+        calendarCursor.setDate(1);
+        selectedCalDateISO = todayISO;
+        renderCalendar();
+      });
+      document.getElementById('cal-open-day-btn').addEventListener('click', function () {
+        activeDateISO = selectedCalDateISO;
+        switchView('today');
+        renderToday();
+      });
+
+      // Goals & Journal controls
+      var addGoalForm = document.getElementById('add-goal-form');
+      document.getElementById('new-goal-deadline').value = addDays(todayISO, 30);
+      document.getElementById('new-journal-date').value = todayISO;
+
+      document.getElementById('toggle-add-goal-btn').addEventListener('click', function () {
+        addGoalForm.classList.toggle('hidden');
+      });
+      document.getElementById('cancel-add-goal-btn').addEventListener('click', function () {
+        addGoalForm.classList.add('hidden');
+      });
+      addGoalForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var t = document.getElementById('new-goal-title').value.trim();
+        var d = document.getElementById('new-goal-deadline').value;
+        if (!t || !d) return;
+        state.goals.push({ id: 'g_' + Date.now(), title: t, deadline: d, progress: 0 });
+        document.getElementById('new-goal-title').value = '';
+        addGoalForm.classList.add('hidden');
+        saveAndRefresh();
+      });
+
+      document.getElementById('add-journal-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var t = document.getElementById('new-journal-title').value.trim();
+        var d = document.getElementById('new-journal-date').value;
+        var b = document.getElementById('new-journal-body').value.trim();
+        if (!t || !d || !b) return;
+        state.journal.unshift({ id: 'j_' + Date.now(), title: t, date: d, body: b });
+        document.getElementById('new-journal-title').value = '';
+        document.getElementById('new-journal-body').value = '';
+        saveAndRefresh();
+      });
+
+      document.getElementById('journal-search-input').addEventListener('input', function () {
+        renderGoalsAndJournal();
+      });
+
+      // System controls: Export, Import, Confirmed Reset
+      function showSysMsg(text) {
+        var el = document.getElementById('system-feedback-msg');
+        el.textContent = text;
+        el.classList.remove('hidden');
+      }
+
+      document.getElementById('export-json-btn').addEventListener('click', function () {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'lockin-2027-backup-' + todayISO + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showSysMsg('Exported JSON backup for ' + todayISO + '.');
+      });
+
+      document.getElementById('import-json-input').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var parsed = JSON.parse(ev.target.result);
+            if (!parsed || !Array.isArray(parsed.habits) || typeof parsed.logs !== 'object') {
+              showSysMsg('Invalid backup file format.');
+              return;
+            }
+            state = parsed;
+            applyTheme();
+            saveAndRefresh();
+            showSysMsg('Backup imported and restored on-device.');
+          } catch (err) {
+            showSysMsg('Could not parse JSON file.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('reset-trigger-btn').addEventListener('click', function () {
+        document.getElementById('reset-confirm-group').classList.remove('hidden');
+      });
+      document.getElementById('reset-cancel-btn').addEventListener('click', function () {
+        document.getElementById('reset-confirm-group').classList.add('hidden');
+      });
+      document.getElementById('reset-confirm-btn').addEventListener('click', function () {
+        state = {
+          habits: [],
+          logs: {},
+          goals: [],
+          journal: [],
+          quoteIndex: 0,
+          theme: state.theme || 'dark'
+        };
+        saveAndRefresh();
+        document.getElementById('reset-confirm-group').classList.add('hidden');
+        showSysMsg('All local data erased.');
+      });
+
+      // Initial boot
+      switchView('today');
+      renderToday();
+    })();
+  </script>
+
+
+</body></html>
