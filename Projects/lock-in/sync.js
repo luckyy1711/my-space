@@ -402,9 +402,8 @@
         legacyRow = await readLegacyCloud(legacyKey);
       } catch (legacyError) {
         console.warn('LOCK-IN legacy cloud migration is pending:', legacyError);
-        if (!remote && mode === 'create') {
-          throw new Error('Your previous cloud data could not be read yet. Nothing was deleted. Check your connection and retry.');
-        }
+        // Never retire the old record unless it was read successfully.
+        throw new Error('Your previous cloud data could not be safely read yet. Nothing was deleted. Check your connection and retry.');
       }
     }
 
