@@ -81,7 +81,9 @@ textarea {
 .app-shell {
   display: flex;
   flex-direction: column;
-  height: 1024px;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
   width: 100%;
   overflow: hidden;
 }
@@ -628,9 +630,10 @@ textarea {
   background: var(--bg-desk);
   overflow: auto;
   display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
-  padding: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overscroll-behavior: contain;
   touch-action: none;
 }
 
@@ -2559,16 +2562,16 @@ textarea {
   }
 
   function fitZoomIfSmallScreen() {
-    const vw = el.canvasViewport.clientWidth - 36;
-    if (vw > 0 && vw < state.canvasWidth) {
-      const ratio = vw / state.canvasWidth;
-      const closest = ZOOM_LEVELS.reduce((prev, curr) =>
-        Math.abs(curr - ratio) < Math.abs(prev - ratio) ? curr : prev
-      );
-      setZoom(Math.min(1, closest));
-    } else {
-      setZoom(1);
-    }
+    // Fit the complete document inside the usable viewport, not just its width.
+    const vw = Math.max(1, el.canvasViewport.clientWidth - 48);
+    const vh = Math.max(1, el.canvasViewport.clientHeight - 48);
+    const fit = Math.min(1, vw / state.canvasWidth, vh / state.canvasHeight);
+    const closest = ZOOM_LEVELS.reduce((prev, curr) =>
+      Math.abs(curr - fit) < Math.abs(prev - fit) ? curr : prev
+    );
+    setZoom(Math.max(0.25, Math.min(1, closest)));
+    el.canvasViewport.scrollLeft = 0;
+    el.canvasViewport.scrollTop = 0;
   }
 
   // ==================== TOAST & DIALOGS ====================
@@ -4005,6 +4008,20 @@ textarea {
   function bindEvents() {
     // Canvas Pointer Events
     el.canvasStage.addEventListener('pointerdown', onStagePointerDown);
+    // Allow panning from the empty desk around the canvas as well.
+    el.canvasViewport.addEventListener('pointerdown', (e) => {
+      if (e.target !== el.canvasViewport || !(state.panMode || state.spacePressed || e.button === 1)) return;
+      e.preventDefault();
+      panStart = {
+        clientX: e.clientX,
+        clientY: e.clientY,
+        scrollLeft: el.canvasViewport.scrollLeft,
+        scrollTop: el.canvasViewport.scrollTop,
+      };
+      el.canvasViewport.classList.add('panning');
+      el.canvasViewport.setPointerCapture(e.pointerId);
+    });
+    window.addEventListener('resize', fitZoomIfSmallScreen);
     window.addEventListener('pointermove', onStagePointerMove);
     window.addEventListener('pointerup', onStagePointerUp);
     el.canvasStage.addEventListener('contextmenu', (e) => e.preventDefault());
