@@ -1774,6 +1774,15 @@ textarea {
       }
     }
 
+    _notifySyncChange() {
+      if (global.PAINTROOM_SYNC_APPLYING) return;
+      try {
+        global.dispatchEvent(new Event('paintroom:local-save'));
+      } catch (err) {
+        console.warn('[PAINTROOM Storage] Could not dispatch sync event:', err);
+      }
+    }
+
     async init() {
       if (this.ready) return true;
 
@@ -1936,6 +1945,7 @@ textarea {
       } else {
         await this._putBoth(meta, content);
       }
+      this._notifySyncChange();
 
       if (this.syncAdapter && typeof this.syncAdapter.onSave === 'function') {
         try {
@@ -1974,6 +1984,7 @@ textarea {
       } else {
         await this._putOne(STORE_META, updated);
       }
+      this._notifySyncChange();
 
       return updated;
     }
@@ -2003,12 +2014,27 @@ textarea {
       await this._ensureInit();
       if (!id) return false;
 
+      const existing = this.usingFallback
+        ? this.memoryMeta.get(id)
+        : await this._getById(STORE_META, id);
+      if (!existing) return false;
+
+      // Keep a timestamped tombstone so deletion propagates to every device.
+      const tombstone = {
+        ...existing,
+        deletedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        syncStatus: 'local',
+      };
+
       if (this.usingFallback) {
-        this.memoryMeta.delete(id);
+        this.memoryMeta.set(id, tombstone);
         this.memoryContent.delete(id);
       } else {
-        await this._deleteBoth(id);
+        await this._putOne(STORE_META, tombstone);
+        await this._deleteContentOnly(id);
       }
+      this._notifySyncChange();
 
       if (this.syncAdapter && typeof this.syncAdapter.onDelete === 'function') {
         try {
@@ -2058,6 +2084,98 @@ textarea {
       };
 
       return JSON.stringify(bundle, null, 2);
+    }
+
+    /**
+     * Export complete cloud state, including deletion tombstones.
+     * Data URLs keep the payload JSON-safe; the sync adapter uploads each
+     * drawing separately so a large gallery is not one oversized request.
+     */
+    async exportSyncState() {
+      await this._ensureInit();
+
+      let metas;
+      let contents;
+      if (this.usingFallback) {
+        metas = Array.from(this.memoryMeta.values());
+        contents = Array.from(this.memoryContent.values());
+      } else {
+        [metas, contents] = await Promise.all([
+          this._getAllFromStore(STORE_META),
+          this._getAllFromStore(STORE_CONTENT),
+        ]);
+      }
+
+      const contentMap = new Map(contents.map((item) => [item.id, item]));
+      return {
+        app: 'PAINTROOM',
+        namespace: NAMESPACE,
+        schemaVersion: SCHEMA_VERSION,
+        documents: metas.map((meta) => ({
+          meta: { ...meta },
+          content: contentMap.get(meta.id) ? { ...contentMap.get(meta.id) } : null,
+        })),
+      };
+    }
+
+    /**
+     * Merge incoming cloud documents into IndexedDB by stable ID and updatedAt.
+     * Newer records win; deletedAt tombstones are retained to propagate deletes.
+     */
+    async importSyncState(payload) {
+      await this._ensureInit();
+      const parsed = typeof payload === 'string' ? JSON.parse(payload) : payload;
+      if (!parsed || parsed.app !== 'PAINTROOM' || !Array.isArray(parsed.documents)) {
+        throw new Error('Unrecognized PAINTROOM cloud sync payload.');
+      }
+
+      let importedCount = 0;
+      for (const doc of parsed.documents) {
+        if (!doc || !doc.meta || typeof doc.meta.id !== 'string' || !doc.meta.id) continue;
+
+        const incomingMeta = {
+          ...doc.meta,
+          namespace: NAMESPACE,
+          schemaVersion: SCHEMA_VERSION,
+        };
+        const existingMeta = this.usingFallback
+          ? this.memoryMeta.get(incomingMeta.id)
+          : await this._getById(STORE_META, incomingMeta.id);
+
+        const existingTime = existingMeta && existingMeta.updatedAt ? Date.parse(existingMeta.updatedAt) : 0;
+        const incomingTime = incomingMeta.updatedAt ? Date.parse(incomingMeta.updatedAt) : 0;
+        if (existingMeta && existingTime > incomingTime) continue;
+
+        if (incomingMeta.deletedAt) {
+          if (this.usingFallback) {
+            this.memoryMeta.set(incomingMeta.id, incomingMeta);
+            this.memoryContent.delete(incomingMeta.id);
+          } else {
+            await this._putOne(STORE_META, incomingMeta);
+            await this._deleteContentOnly(incomingMeta.id);
+          }
+          importedCount++;
+          continue;
+        }
+
+        if (!doc.content || typeof doc.content.imageDataUrl !== 'string') continue;
+        const content = {
+          ...doc.content,
+          id: incomingMeta.id,
+          namespace: NAMESPACE,
+          schemaVersion: SCHEMA_VERSION,
+          thumbnailDataUrl: doc.content.thumbnailDataUrl || doc.content.imageDataUrl,
+        };
+
+        if (this.usingFallback) {
+          this.memoryMeta.set(incomingMeta.id, incomingMeta);
+          this.memoryContent.set(incomingMeta.id, content);
+        } else {
+          await this._putBoth(incomingMeta, content);
+        }
+        importedCount++;
+      }
+      return importedCount;
     }
 
     /**
@@ -2113,6 +2231,7 @@ textarea {
         importedCount++;
       }
 
+      if (importedCount > 0) this._notifySyncChange();
       return importedCount;
     }
 
@@ -2161,6 +2280,19 @@ textarea {
       return new Promise((resolve, reject) => {
         const tx = this.db.transaction([STORE_META, STORE_CONTENT], 'readwrite');
         tx.objectStore(STORE_META).delete(id);
+        tx.objectStore(STORE_CONTENT).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    _deleteContentOnly(id) {
+      if (this.usingFallback) {
+        this.memoryContent.delete(id);
+        return Promise.resolve();
+      }
+      return new Promise((resolve, reject) => {
+        const tx = this.db.transaction(STORE_CONTENT, 'readwrite');
         tx.objectStore(STORE_CONTENT).delete(id);
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
@@ -2322,6 +2454,24 @@ textarea {
   const mainCtx = el.mainCanvas.getContext('2d', { willReadFrequently: true });
   const previewCtx = el.previewCanvas.getContext('2d');
   const storage = new window.PaintroomStorage();
+
+  // Public adapter bridge: the sync module serializes complete drawings,
+  // including PNG data URLs and deletion tombstones, without touching UI state.
+  window.PAINTROOM_APP = {
+    exportSyncState: function () {
+      return storage.exportSyncState();
+    },
+    importSyncState: async function (nextState) {
+      window.PAINTROOM_SYNC_APPLYING = true;
+      try {
+        const result = await storage.importSyncState(nextState);
+        await refreshGallery();
+        return result;
+      } finally {
+        window.PAINTROOM_SYNC_APPLYING = false;
+      }
+    },
+  };
 
   // ==================== APPLICATION STATE ====================
   const state = {
@@ -4144,6 +4294,5 @@ textarea {
   init();
 })();
 </script>
-
-
+  <script src="./sync.js"></script>
 </body></html>
