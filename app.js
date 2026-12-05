@@ -29,6 +29,15 @@ const PROJECTS = [
     featured: true,
   },
   {
+    id: 'paintroom',
+    name: 'PAINTROOM',
+    desc: 'A browser-based drawing studio with a personal gallery.',
+    category: 'Creative',
+    url: './Projects/paintroom/index.html',
+    status: 'active',
+    icon: 'PR',
+  },
+  {
     id: 'reading-log',
     name: 'Reading Log',
     desc: 'A quiet ledger of everything read, quoted, and abandoned.',
