@@ -117,7 +117,7 @@
 
   async function deriveVaultId(password) {
     password = String(password || '');
-    if (password.trim().length < 8) throw new Error('Use a password or passphrase with at least 8 characters.');
+    if (password.trim().length < 10) throw new Error('Use a password or passphrase with at least 10 characters.');
     if (!window.crypto || !window.crypto.subtle || !window.TextEncoder) {
       throw new Error('Password sync requires a modern browser running this site over HTTPS.');
     }
@@ -405,9 +405,9 @@
         '</div>' +
         '<p style="color:#a6aaa7;margin:16px 0">Use the same password as LOCK-IN. Your gallery and drawings sync through a separate PAINTROOM data space.</p>' +
         '<label for="paintroom-sync-password">SYNC PASSWORD</label>' +
-        '<input id="paintroom-sync-password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters">' +
+        '<input id="paintroom-sync-password" type="password" autocomplete="new-password" minlength="10" placeholder="At least 10 characters">' +
         '<label for="paintroom-sync-confirm">CONFIRM PASSWORD (CREATE ONLY)</label>' +
-        '<input id="paintroom-sync-confirm" type="password" autocomplete="new-password" minlength="8" placeholder="Repeat the password to create">' +
+        '<input id="paintroom-sync-confirm" type="password" autocomplete="new-password" minlength="10" placeholder="Repeat the password to create">' +
         '<div style="display:flex;gap:9px;flex-wrap:wrap">' +
           '<button id="paintroom-sync-create" class="action" type="button">Create vault</button>' +
           '<button id="paintroom-sync-join" class="action secondary" type="button">Connect existing</button>' +
