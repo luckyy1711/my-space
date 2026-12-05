@@ -537,11 +537,16 @@
       if (applyingRemote) return;
       localStorage.setItem(LOCAL_MODIFIED_KEY, new Date().toISOString());
       if (syncReady) scheduleSave();
+      else if (syncKey) syncPending = true;
     });
 
     window.addEventListener('focus', syncFromCloud);
     window.addEventListener('online', function () {
-      if (syncPending) scheduleSave();
+      if (syncKey && !syncReady) {
+        connectVault(syncKey, 'join').catch(function (error) {
+          setStatus('OFFLINE', 'Could not reconnect: ' + error.message + ' Your local data remains available.');
+        });
+      } else if (syncPending) scheduleSave();
       else syncFromCloud();
     });
     document.addEventListener('visibilitychange', function () {
