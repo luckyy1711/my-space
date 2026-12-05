@@ -256,10 +256,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- Theme Polarity Toggle & Autosave Indicator -->
         <div class="flex items-center gap-2">
-          <span id="autosave-badge" class="hidden sm:inline-flex items-center gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            <span class="w-1.5 h-1.5 rounded-full bg-light-on-surface-variant dark:bg-dark-on-surface-variant"></span>
-            <span data-design-text-token="label-sm">LOCAL</span>
-          </span>
+          <button id="autosave-badge" type="button" title="Open device sync settings" class="hidden sm:inline-flex items-center gap-1.5 font-label text-label-sm uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span id="autosave-status-dot" class="w-1.5 h-1.5 rounded-full bg-light-on-surface-variant dark:bg-dark-on-surface-variant"></span>
+            <span id="autosave-label" data-design-text-token="label-sm">LOCAL</span>
+          </button>
           <button id="theme-toggle-btn" type="button" aria-label="Toggle monochrome light or dark mode" title="Toggle monochrome theme" class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change active:scale-95">
             <span id="theme-toggle-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">contrast</span>
           </button>
@@ -644,18 +644,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-6 flex flex-col gap-6">
 
           <div>
-            <span class="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">On-Device Storage &amp; Privacy</span>
+            <span class="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Device Sync &amp; Storage</span>
             <h2 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface mt-1" data-design-text-token="headline-lg">System Control</h2>
             <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-2 max-w-prose" data-design-text-token="body-md">
-              LOCK IN 2027 runs 100% locally in your browser. Zero accounts, zero cloud databases, zero analytics or tracking. Your habits, reflections, goals, and journal entries remain on this device.
+              LOCK IN keeps a local copy on each device and can sync your habits, reflections, goals, and journal through your private vault in Supabase. No account or sign-in is required.
             </p>
+          </div>
+
+          <!-- Device Sync -->
+          <div class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="min-w-0">
+              <span class="font-label text-label-sm uppercase tracking-widest text-light-on-surface-variant dark:text-dark-on-surface-variant">Device Sync</span>
+              <h3 id="sync-card-status" class="font-headline text-headline-sm mt-1">LOCAL</h3>
+              <p id="sync-card-detail" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Set up a vault to sync your phone and laptop.</p>
+            </div>
+            <button id="sync-open-btn" type="button" class="shrink-0 rounded-full px-5 py-2.5 border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm uppercase tracking-wider hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">Configure Sync</button>
           </div>
 
           <!-- Storage Telemetry -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
             <div class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-4">
               <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Storage Engine</span>
-              <p class="font-headline text-headline-sm mt-1">localStorage (Offline)</p>
+              <p class="font-headline text-headline-sm mt-1">Browser cache + Supabase</p>
             </div>
             <div class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container p-4">
               <span class="font-label text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Days Logged</span>
@@ -781,6 +791,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function safeWriteStorage(data) {
         try {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          window.dispatchEvent(new CustomEvent('lockin:local-save'));
           return true;
         } catch (e) {
           return false;
@@ -1809,11 +1820,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         showSysMsg('All local data erased.');
       });
 
+      // Expose a small bridge for the cross-device sync module.
+      window.LOCKIN_APP = {
+        getState: function () { return state; },
+        setState: function (nextState) {
+          state = nextState;
+          applyTheme();
+          safeWriteStorage(state);
+          renderAll();
+        }
+      };
+
       // Initial boot
       switchView('today');
       renderToday();
     })();
   </script>
-
+  <script src="./sync.js"></script>
 
 </body></html>
