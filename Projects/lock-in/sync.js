@@ -331,8 +331,8 @@
 
   async function deriveVaultId(password) {
     password = String(password || '');
-    if (password.trim().length < 12) {
-      throw new Error('Use a password or passphrase with at least 12 characters.');
+    if (password.trim().length < 8) {
+      throw new Error('Use a password or passphrase with at least 8 characters.');
     }
     if (!window.crypto || !window.crypto.subtle || !window.TextEncoder) {
       throw new Error('Secure password-based sync needs a modern browser on HTTPS. Open this page in Safari or Chrome.');
@@ -544,9 +544,9 @@
         '</div>' +
         '<p class="font-body text-sm leading-6 mt-4 text-light-on-surface-variant dark:text-dark-on-surface-variant">Use one password for LOCK-IN and PAINTROOM. No generated key, account, or sign-in is needed.</p>' +
         '<label for="sync-password-input" class="block mt-5 mb-2 font-label text-[10px] tracking-widest uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Your sync password</label>' +
-        '<input id="sync-password-input" type="password" minlength="12" autocomplete="new-password" class="w-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-3 font-mono text-sm" placeholder="At least 12 characters">' +
+        '<input id="sync-password-input" type="password" minlength="8" autocomplete="new-password" class="w-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-3 font-mono text-sm" placeholder="At least 8 characters">' +
         '<label for="sync-password-confirm" class="block mt-4 mb-2 font-label text-[10px] tracking-widest uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Confirm password (when creating)</label>' +
-        '<input id="sync-password-confirm" type="password" minlength="12" autocomplete="new-password" class="w-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-3 font-mono text-sm" placeholder="Re-enter the same password">' +
+        '<input id="sync-password-confirm" type="password" minlength="8" autocomplete="new-password" class="w-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-3 font-mono text-sm" placeholder="Re-enter the same password">' +
         '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">' +
           '<button id="sync-create-btn" type="button" class="rounded-full px-4 py-3 bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-xs tracking-wider uppercase">Create new vault</button>' +
           '<button id="sync-join-btn" type="button" class="rounded-full px-4 py-3 border border-light-outline-variant dark:border-dark-outline-variant font-label text-xs tracking-wider uppercase">Connect existing</button>' +
