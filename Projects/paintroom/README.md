@@ -1,46 +1,32 @@
 # PAINTROOM
 
-This folder is reserved for the PAINTROOM drawing studio. The drawing app ZIP has not been uploaded to this folder yet; keep its original files and assets when adding it.
+PAINTROOM is the Paint-style drawing studio published inside MY SPACE:
 
-The entry page should be named `index.html` and sit directly in this folder:
+`https://luckyy1711.github.io/my-space/Projects/paintroom/`
 
-```
-Projects/
-└── paintroom/
-    ├── index.html
-    ├── styles.css
-    ├── app.js
-    ├── storage.js
-    ├── sync.js
-    └── assets/
-```
-
-Extract the ZIP first, then upload every file and folder inside it. Do not upload only `index.html`; its CSS, JavaScript, and assets are required. Keep paths relative so GitHub Pages works from this subdirectory.
+The app is currently a single `index.html` containing its interface, storage layer, and controller, plus `sync.js` for cloud synchronization.
 
 ## Shared password sync
 
-`sync.js` is ready to use the same MySpace password vault as LOCK IN. The database namespace is separate (`paintroom`), so PAINTROOM drawings do not overwrite LOCK-IN habits, journal entries, or goals.
+PAINTROOM uses the same MySpace password as LOCK-IN, but stores drawings in a separate `paintroom` namespace. Your habits, reflections, goals, and journal are not mixed with drawings.
 
-Add this script after the PAINTROOM app's own scripts, near the end of `index.html`:
+1. On the device with the drawings you want to keep, open PAINTROOM.
+2. Click the **LOCAL / SYNCED** control in the bottom-right corner.
+3. Choose **Create vault**, enter a password/passphrase of at least 12 characters, and confirm it.
+4. On your other device, open PAINTROOM and enter the exact same password, then choose **Connect existing**.
+5. Use the same password in LOCK-IN. Once a device has saved the derived credential, both apps on that same site can reuse it.
 
-```html
-<script src="./sync.js"></script>
-```
+The password is processed locally with PBKDF2; the password itself is not sent to Supabase or stored by the app. A derived credential is stored in that browser for automatic reconnect. Cloud data is JSON and is **not end-to-end encrypted**, so use a unique, strong passphrase and keep it private.
 
-Before the sync script loads, the app must expose a bridge on `window.PAINTROOM_APP`:
+## What syncs
 
-- `exportSyncState()` — return the complete drawing/gallery state as JSON-safe data. This may be async.
-- `importSyncState(state)` — restore that state to the local app/IndexedDB. This may be async.
-- `mergeSyncStates(localState, remoteState)` — recommended for conflict-aware merging, especially for gallery documents with stable IDs and update timestamps.
+The sync bridge exports complete drawing documents (metadata plus PNG data URLs), imports newer cloud versions into IndexedDB, and keeps timestamped deletion records so a deleted drawing is removed on your other devices too. Cloud records are stored per drawing rather than as one giant gallery payload.
 
-After a drawing or gallery change is committed to local storage, dispatch:
+The app continues saving locally when offline. Cloud sync resumes when the connection returns and the page is open.
 
-```js
-window.dispatchEvent(new Event("paintroom:local-save"));
-```
+## Technical notes
 
-The adapter also accepts synchronous `getState()` / `setState(state)` as a simpler bridge. Binary image/blob data must be serialized by the app bridge into JSON-safe content before it is passed to sync.
-
-Use the same password (at least 12 characters) in LOCK IN and PAINTROOM. The password is processed locally; only its PBKDF2-derived credential is sent to Supabase. Cloud JSON is not end-to-end encrypted. A browser that already unlocked the shared vault on this same site can reuse the saved derived credential automatically.
-
-**Important:** the sync adapter is in place, but the actual PAINTROOM drawing app is not present yet, so its UI and state bridge cannot be connected or tested until the ZIP/source files are uploaded.
+- `index.html` — UI, PaintroomStorage (IndexedDB), and app controller
+- `sync.js` — shared password vault UI and per-drawing Supabase sync
+- Supabase namespace: `paintroom`
+- The database access policy checks both `x-sync-app` and `x-sync-vault`, keeping PAINTROOM records separate from LOCK-IN.
