@@ -7,7 +7,7 @@
 
   var SUPABASE_URL = 'https://neadherlqwnqafiwalov.supabase.co';
   var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VA8wWt0-R6IFPPPYfW0Bdg_LS0NYrl4';
-  var TABLE = 'myspace_sync';
+  var TABLE = 'myspace_sync_documents';
   var APP_ID = 'paintroom';
   var KEY_STORAGE = 'myspace_sync_v2_vault_key';
 
@@ -37,7 +37,9 @@
 
   function stamp(value) {
     if (!value || typeof value !== 'object') return 0;
-    var raw = value.updatedAt || value.updated_at || value.modifiedAt || value.modified_at || value.updated || value.modified;
+    var meta = isObject(value.meta) ? value.meta : {};
+    var raw = value.updatedAt || value.updated_at || value.modifiedAt || value.modified_at ||
+      value.updated || value.modified || meta.updatedAt || meta.updated_at;
     var n = raw ? Date.parse(raw) : 0;
     return Number.isFinite(n) ? n : 0;
   }
@@ -48,7 +50,8 @@
 
     function add(item, source) {
       var key = isObject(item) && item.id != null ? 'id:' + String(item.id) :
-        (isObject(item) && item.uuid != null ? 'uuid:' + String(item.uuid) : null);
+        (isObject(item) && item.uuid != null ? 'uuid:' + String(item.uuid) :
+        (isObject(item) && isObject(item.meta) && item.meta.id != null ? 'id:' + String(item.meta.id) : null));
       if (!key) {
         var serialized;
         try { serialized = JSON.stringify(item); } catch (ignore) { serialized = String(item); }
@@ -165,27 +168,64 @@
 
   async function readCloud() {
     var rows = await api(
-      TABLE + '?select=state,updated_at&app_id=eq.' + APP_ID +
+      TABLE + '?select=state,updated_at,document_id&app_id=eq.' + APP_ID +
       '&vault_id=eq.' + encodeURIComponent(vaultId)
     );
-    return Array.isArray(rows) && rows.length ? rows[0] : null;
+    if (!Array.isArray(rows) || !rows.length) return null;
+
+    var documents = rows
+      .filter(function (row) { return row.document_id !== '__manifest__'; })
+      .map(function (row) { return row.state; })
+      .filter(function (doc) { return doc && doc.meta && doc.meta.id; });
+
+    var latest = rows.reduce(function (value, row) {
+      return timestamp(row.updated_at) > timestamp(value) ? row.updated_at : value;
+    }, null);
+
+    return {
+      state: {
+        app: 'PAINTROOM',
+        namespace: 'paintroom',
+        schemaVersion: 1,
+        documents: documents
+      },
+      updated_at: latest
+    };
   }
 
   async function writeCloud(state) {
-    var rows = await api(TABLE + '?on_conflict=app_id,vault_id', {
-      method: 'POST',
-      prefer: 'resolution=merge-duplicates,return=representation',
-      body: {
-        app_id: APP_ID,
-        vault_id: vaultId,
-        state: state,
-        updated_at: new Date().toISOString()
-      }
+    var documents = state && Array.isArray(state.documents) ? state.documents : [];
+    var entries = documents.filter(function (doc) {
+      return doc && doc.meta && typeof doc.meta.id === 'string' && doc.meta.id.length > 0;
+    }).map(function (doc) {
+      return { document_id: doc.meta.id, state: doc };
     });
-    if (Array.isArray(rows) && rows.length) return rows[0];
-    var row = await readCloud();
-    if (!row) throw new Error('Supabase did not confirm the PAINTROOM save.');
-    return row;
+
+    entries.push({
+      document_id: '__manifest__',
+      state: { app: 'PAINTROOM', namespace: 'paintroom', schemaVersion: 1, documentCount: documents.length }
+    });
+
+    var savedAt = new Date().toISOString();
+    // One row per drawing keeps large canvases from making the whole gallery
+    // exceed PostgREST's request-body limit.
+    for (var offset = 0; offset < entries.length; offset += 5) {
+      var batch = entries.slice(offset, offset + 5);
+      await Promise.all(batch.map(function (entry) {
+        return api(TABLE + '?on_conflict=app_id,vault_id,document_id', {
+          method: 'POST',
+          prefer: 'resolution=merge-duplicates,return=minimal',
+          body: {
+            app_id: APP_ID,
+            vault_id: vaultId,
+            document_id: entry.document_id,
+            state: entry.state,
+            updated_at: savedAt
+          }
+        });
+      }));
+    }
+    return { updated_at: savedAt };
   }
 
   function setStatus(label, detail) {
