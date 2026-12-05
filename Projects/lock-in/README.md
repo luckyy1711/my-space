@@ -6,22 +6,20 @@ LOCK IN is published inside MY SPACE at:
 
 ## Cross-device sync
 
-LOCK IN keeps a local browser copy and can sync the full app state through Supabase. No email account or password is required.
+LOCK IN uses the shared MySpace password vault. No email account, sign-in, or generated sync key is required.
 
-1. **Start on the device that already has your data** (usually your phone). Open LOCK IN, go to **System → Configure Sync**, then choose **Create new vault**.
-2. Copy the generated **Vault sync key**. Keep it private.
-3. On the other device, open the same LOCK IN URL, go to **System → Configure Sync**, paste the key, and choose **Join existing**.
-4. Once both devices are paired, changes sync automatically while the page is open. The app checks for updates every few seconds and keeps a local copy for offline use.
+1. On the device that currently has your data, open LOCK IN and go to **System → Configure Sync**.
+2. Choose **Create new vault**, enter a password/passphrase of at least 12 characters, and confirm it.
+3. On your other device, open the same URL, go to **System → Configure Sync**, enter the exact same password, and choose **Connect existing**.
+4. Repeat that password in PAINTROOM to access its separate cloud data space. Both apps use one password, but their records are isolated by app namespace.
 
-The first pairing merges the two devices' existing local data. Existing Supabase LOCK IN records are also imported when the first vault is created. The old `habits`, `habit_logs`, `goals`, and `journal` tables are left intact.
+A derived credential is stored in that browser's local storage so it reconnects automatically. The actual password is never stored or sent to Supabase. Use a unique, strong passphrase and keep it private. Cloud JSON data is not end-to-end encrypted.
 
-## Sync key and data
+The first new-password connection imports the previous generated-key LOCK-IN cloud document into the new vault, merges it with local data, and then removes the previous sync record. Existing local browser data is not cleared. The old `habits`, `habit_logs`, `goals`, and `journal` tables are left intact.
 
-The key is stored in each paired browser and sent in a custom request header. Supabase Row Level Security only allows a request whose key matches the vault row. Anyone who obtains the sync key can read or change that vault, so do not post it publicly. Cloud data is not end-to-end encrypted.
-
-Use **System → Export JSON Backup** for an extra backup. The sync key is not included in the export.
+Use **System → Export JSON Backup** for an extra backup. The derived sync credential is not included in the export.
 
 ## Files
 
 - `index.html` — LOCK IN interface and app logic
-- `sync.js` — Supabase cross-device sync and device-pairing UI
+- `sync.js` — password-based Supabase sync and device-pairing UI
