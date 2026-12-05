@@ -7,11 +7,13 @@
 
   var SUPABASE_URL = 'https://neadherlqwnqafiwalov.supabase.co';
   var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_VA8wWt0-R6IFPPPYfW0Bdg_LS0NYrl4';
-  var TABLE = 'lockin_sync';
-
-  var KEY_STORAGE = 'lockin_2027_sync_vault_key_v1';
-  var MERGED_PREFIX = 'lockin_2027_sync_merged_v1_';
-  var LOCAL_MODIFIED_KEY = 'lockin_2027_local_modified_v1';
+  var TABLE = 'myspace_sync';
+  var APP_ID = 'lock-in';
+  var KEY_STORAGE = 'myspace_sync_v2_vault_key';
+  var MERGED_PREFIX = 'myspace_sync_v2_merged_lock-in_';
+  var LOCAL_MODIFIED_KEY = 'myspace_sync_v2_local_modified_lock-in';
+  var LEGACY_KEY_STORAGE = 'lockin_2027_sync_vault_key_v1';
+  var LEGACY_TABLE = 'lockin_sync_legacy';
 
   var syncKey = null;
   var syncReady = false;
@@ -76,7 +78,10 @@
     var headers = {
       'apikey': SUPABASE_PUBLISHABLE_KEY
     };
-    if (syncKey) headers['x-lockin-vault'] = syncKey;
+    if (syncKey) {
+      headers['x-sync-vault'] = syncKey;
+      headers['x-sync-app'] = APP_ID;
+    }
     if (options.body !== undefined) headers['Content-Type'] = 'application/json';
     if (options.prefer) headers['Prefer'] = options.prefer;
 
@@ -102,21 +107,52 @@
 
   async function readCloud() {
     var rows = await api(
-      TABLE + '?select=state,updated_at&vault_id=eq.' + encodeURIComponent(syncKey)
+      TABLE + '?select=state,updated_at&app_id=eq.' + encodeURIComponent(APP_ID) +
+      '&vault_id=eq.' + encodeURIComponent(syncKey)
     );
     return Array.isArray(rows) && rows.length ? rows[0] : null;
   }
 
   async function writeCloud(state) {
-    var rows = await api(TABLE + '?on_conflict=vault_id', {
+    var rows = await api(TABLE + '?on_conflict=app_id,vault_id', {
       method: 'POST',
       prefer: 'resolution=merge-duplicates,return=representation',
-      body: { vault_id: syncKey, state: normalizeState(state) }
+      body: { app_id: APP_ID, vault_id: syncKey, state: normalizeState(state) }
     });
     if (Array.isArray(rows) && rows.length) return rows[0];
     var confirmed = await readCloud();
     if (!confirmed) throw new Error('Supabase did not confirm the save.');
     return confirmed;
+  }
+
+  async function readLegacyCloud(legacyKey) {
+    if (!legacyKey) return null;
+    var response = await fetch(apiUrl(
+      LEGACY_TABLE + '?select=state,updated_at&vault_id=eq.' + encodeURIComponent(legacyKey)
+    ), {
+      method: 'GET',
+      headers: { 'apikey': SUPABASE_PUBLISHABLE_KEY, 'x-lockin-vault': legacyKey },
+      cache: 'no-store'
+    });
+    var raw = await response.text();
+    if (!response.ok) throw new Error(raw || 'Could not read the previous LOCK-IN sync vault.');
+    var rows = raw ? JSON.parse(raw) : [];
+    return Array.isArray(rows) && rows.length ? rows[0] : null;
+  }
+
+  async function deleteLegacyCloud(legacyKey) {
+    if (!legacyKey) return;
+    var response = await fetch(apiUrl(
+      LEGACY_TABLE + '?vault_id=eq.' + encodeURIComponent(legacyKey)
+    ), {
+      method: 'DELETE',
+      headers: { 'apikey': SUPABASE_PUBLISHABLE_KEY, 'x-lockin-vault': legacyKey },
+      cache: 'no-store'
+    });
+    if (!response.ok) {
+      var raw = await response.text();
+      throw new Error(raw || 'Could not retire the previous LOCK-IN sync record.');
+    }
   }
 
   async function safeLegacyRows(path) {
@@ -293,19 +329,35 @@
     }
   }
 
-  function generateVaultKey() {
-    if (!window.crypto || !window.crypto.getRandomValues) {
-      throw new Error('This browser cannot generate a secure sync key. Open LOCK-IN in Safari or Chrome over HTTPS.');
+  async function deriveVaultId(password) {
+    password = String(password || '');
+    if (password.trim().length < 12) {
+      throw new Error('Use a password or passphrase with at least 12 characters.');
     }
-    var bytes = new Uint8Array(32);
-    window.crypto.getRandomValues(bytes);
-    var binary = '';
-    bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
-    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    if (!window.crypto || !window.crypto.subtle || !window.TextEncoder) {
+      throw new Error('Secure password-based sync needs a modern browser on HTTPS. Open this page in Safari or Chrome.');
+    }
+
+    var material = await window.crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(password),
+      'PBKDF2',
+      false,
+      ['deriveBits']
+    );
+    var bits = await window.crypto.subtle.deriveBits({
+      name: 'PBKDF2',
+      salt: new TextEncoder().encode('MYSPACE_SYNC_V2_SHARED_VAULT'),
+      iterations: 310000,
+      hash: 'SHA-256'
+    }, material, 256);
+    return Array.from(new Uint8Array(bits)).map(function (byte) {
+      return byte.toString(16).padStart(2, '0');
+    }).join('');
   }
 
-  function validVaultKey(key) {
-    return /^[A-Za-z0-9_-]{40,64}$/.test(key);
+  function validVaultId(key) {
+    return /^[a-f0-9]{64}$/.test(String(key || ''));
   }
 
   function timestampValue(value) {
@@ -324,36 +376,71 @@
     pollTimer = window.setInterval(syncFromCloud, 6000);
   }
 
-  async function connectVault(key, mode) {
+  async function connectVault(password, mode) {
+    var key = await deriveVaultId(password);
+    return connectVaultWithId(key, mode);
+  }
+
+  async function connectVaultWithId(key, mode) {
     key = String(key || '').trim();
-    if (!validVaultKey(key)) {
-      throw new Error('That sync key does not look valid. Copy the full key from the other device.');
-    }
+    if (!validVaultId(key)) throw new Error('This device has an invalid saved vault credential.');
 
     syncKey = key;
     syncReady = false;
-    setStatus('CONNECTING', 'Connecting this device to your LOCK-IN vault…');
+    setStatus('CONNECTING', 'Connecting this device to your shared password vault…');
 
     var remote = await readCloud();
     var currentState = normalizeState(window.LOCKIN_APP.getState());
     var localModifiedAt = localStorage.getItem(LOCAL_MODIFIED_KEY);
+    var legacyKey = localStorage.getItem(LEGACY_KEY_STORAGE);
+    var legacyRow = null;
+
+    // The first new-password connection imports the former generated-key vault.
+    // The legacy row is deleted only after the new row has been saved successfully.
+    if (legacyKey) {
+      try {
+        legacyRow = await readLegacyCloud(legacyKey);
+      } catch (legacyError) {
+        console.warn('LOCK-IN legacy cloud migration is pending:', legacyError);
+        if (!remote && mode === 'create') {
+          throw new Error('Your previous cloud data could not be read yet. Nothing was deleted. Check your connection and retry.');
+        }
+      }
+    }
 
     if (mode === 'create') {
-      if (remote) throw new Error('A vault already exists for this key. Use JOIN EXISTING instead.');
-      var legacy = await readLegacyState();
-      var initialState = mergeStates(currentState, legacy);
+      if (remote) throw new Error('A vault already exists for this password. Choose CONNECT EXISTING instead.');
+      var seed = legacyRow ? legacyRow.state : await readLegacyState();
+      var initialState = mergeStates(currentState, seed);
       var created = await writeCloud(initialState);
       applyCloudRow({ state: initialState, updated_at: created.updated_at });
     } else {
-      if (!remote) throw new Error('No vault was found for that key. Check that the entire key was copied correctly.');
+      if (!remote) {
+        throw new Error('No vault was found for that password. On the device with your current data, choose CREATE NEW VAULT first.');
+      }
+
+      var baseState = normalizeState(remote.state);
+      if (legacyRow) baseState = mergeStates(legacyRow.state, baseState);
       var wasMerged = localStorage.getItem(MERGED_PREFIX + key) === '1';
       var hasNewLocalEdits = timestampValue(localModifiedAt) > timestampValue(remote.updated_at);
-      if (!wasMerged || hasNewLocalEdits) {
-        var combined = mergeStates(currentState, remote.state);
+
+      if (!wasMerged || hasNewLocalEdits || legacyRow) {
+        var combined = mergeStates(currentState, baseState);
         var saved = await writeCloud(combined);
         applyCloudRow({ state: combined, updated_at: saved.updated_at });
       } else {
         applyCloudRow(remote);
+      }
+    }
+
+    // Retire legacy credentials and the old cloud row only after the new save succeeds.
+    if (legacyKey) {
+      try {
+        await deleteLegacyCloud(legacyKey);
+        localStorage.removeItem(LEGACY_KEY_STORAGE);
+        localStorage.removeItem('lockin_2027_sync_merged_v1_' + legacyKey);
+      } catch (cleanupError) {
+        console.warn('LOCK-IN legacy cleanup will retry later:', cleanupError);
       }
     }
 
@@ -421,16 +508,16 @@
   function openSyncModal() {
     var modal = el('sync-modal');
     if (!modal) return;
-    var savedKey = syncKey || localStorage.getItem(KEY_STORAGE) || '';
-    var input = el('sync-key-input');
-    if (input && savedKey) input.value = savedKey;
-    var copyButton = el('sync-copy-key-btn');
-    if (copyButton) copyButton.classList.toggle('hidden', !savedKey);
+    var password = el('sync-password-input');
+    var confirmation = el('sync-password-confirm');
+    if (password) password.value = '';
+    if (confirmation) confirmation.value = '';
     modal.classList.remove('hidden');
     document.body.classList.add('overflow-hidden');
     updateModalMessage(
-      savedKey ? 'This device has a saved vault key. Copy it to pair another device.' :
-      'Create a vault on the device that currently has your data, then join it from your other device.',
+      localStorage.getItem(KEY_STORAGE)
+        ? 'This device already remembers its derived vault credential. Use the same password on your other devices.'
+        : 'Choose one strong password on your main device. Enter that exact password on every other device.',
       false
     );
   }
@@ -439,21 +526,6 @@
     var modal = el('sync-modal');
     if (modal) modal.classList.add('hidden');
     document.body.classList.remove('overflow-hidden');
-  }
-
-  async function copyVaultKey() {
-    var input = el('sync-key-input');
-    if (!input || !input.value) return;
-    try {
-      await navigator.clipboard.writeText(input.value.trim());
-      updateModalMessage('Sync key copied. Send it to your other device, then choose JOIN EXISTING there.', false);
-    } catch (error) {
-      input.focus();
-      input.select();
-      var copied = false;
-      try { copied = document.execCommand('copy'); } catch (ignore) {}
-      updateModalMessage(copied ? 'Sync key copied.' : 'Select and copy the key manually, then paste it on your other device.', !copied);
-    }
   }
 
   function buildModal() {
@@ -467,20 +539,21 @@
     modal.innerHTML =
       '<div class="w-full max-w-lg rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface shadow-2xl p-5 sm:p-7">' +
         '<div class="flex items-start justify-between gap-4">' +
-          '<div><p class="font-label text-[10px] tracking-[0.2em] uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">LOCK IN // DEVICE LINK</p>' +
-          '<h2 id="sync-modal-title" class="font-headline text-2xl mt-2">Connect your devices</h2></div>' +
+          '<div><p class="font-label text-[10px] tracking-[0.2em] uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">MY SPACE // DEVICE LINK</p>' +
+          '<h2 id="sync-modal-title" class="font-headline text-2xl mt-2">Sync your devices</h2></div>' +
           '<button id="sync-close-btn" type="button" class="w-9 h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant">✕</button>' +
         '</div>' +
-        '<p class="font-body text-sm leading-6 mt-4 text-light-on-surface-variant dark:text-dark-on-surface-variant">Your phone and laptop will share one live data vault. No account or sign-in is required.</p>' +
-        '<label for="sync-key-input" class="block mt-5 mb-2 font-label text-[10px] tracking-widest uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Vault sync key</label>' +
-        '<textarea id="sync-key-input" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" class="w-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-3 font-mono text-sm break-all" placeholder="Paste the key from your other device"></textarea>' +
+        '<p class="font-body text-sm leading-6 mt-4 text-light-on-surface-variant dark:text-dark-on-surface-variant">Use one password for LOCK-IN and PAINTROOM. No generated key, account, or sign-in is needed.</p>' +
+        '<label for="sync-password-input" class="block mt-5 mb-2 font-label text-[10px] tracking-widest uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Your sync password</label>' +
+        '<input id="sync-password-input" type="password" minlength="12" autocomplete="new-password" class="w-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-3 font-mono text-sm" placeholder="At least 12 characters">' +
+        '<label for="sync-password-confirm" class="block mt-4 mb-2 font-label text-[10px] tracking-widest uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Confirm password (when creating)</label>' +
+        '<input id="sync-password-confirm" type="password" minlength="12" autocomplete="new-password" class="w-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low p-3 font-mono text-sm" placeholder="Re-enter the same password">' +
         '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">' +
           '<button id="sync-create-btn" type="button" class="rounded-full px-4 py-3 bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-xs tracking-wider uppercase">Create new vault</button>' +
-          '<button id="sync-join-btn" type="button" class="rounded-full px-4 py-3 border border-light-outline-variant dark:border-dark-outline-variant font-label text-xs tracking-wider uppercase">Join existing</button>' +
+          '<button id="sync-join-btn" type="button" class="rounded-full px-4 py-3 border border-light-outline-variant dark:border-dark-outline-variant font-label text-xs tracking-wider uppercase">Connect existing</button>' +
         '</div>' +
-        '<button id="sync-copy-key-btn" type="button" class="hidden mt-3 w-full rounded-full px-4 py-3 border border-light-outline-variant dark:border-dark-outline-variant font-label text-xs tracking-wider uppercase">Copy sync key</button>' +
         '<p id="sync-modal-message" class="mt-3 text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-live="polite"></p>' +
-        '<p class="mt-4 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant text-xs leading-5 text-light-on-surface-variant dark:text-dark-on-surface-variant">Keep this key private. Anyone who has it can read or change this vault. The sync key protects access through Supabase, but the cloud data is not end-to-end encrypted.</p>' +
+        '<p class="mt-4 pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant text-xs leading-5 text-light-on-surface-variant dark:text-dark-on-surface-variant">The password is processed on this device and is not sent to Supabase. A derived credential is saved on this device so it reconnects automatically. Cloud data is not end-to-end encrypted, so use a unique, strong passphrase and keep it private.</p>' +
       '</div>';
     document.body.appendChild(modal);
 
@@ -488,17 +561,16 @@
     modal.addEventListener('click', function (event) {
       if (event.target === modal) closeSyncModal();
     });
-    el('sync-copy-key-btn').addEventListener('click', copyVaultKey);
 
     el('sync-create-btn').addEventListener('click', async function () {
       var button = el('sync-create-btn');
+      var password = el('sync-password-input').value;
+      var confirmation = el('sync-password-confirm').value;
       button.disabled = true;
       try {
-        var key = generateVaultKey();
-        el('sync-key-input').value = key;
-        await connectVault(key, 'create');
-        el('sync-copy-key-btn').classList.remove('hidden');
-        updateModalMessage('Vault created and this device is synced. Copy the key, open LOCK-IN on your other device, paste it, then choose JOIN EXISTING.', false);
+        if (password !== confirmation) throw new Error('The two password fields do not match.');
+        await connectVault(password, 'create');
+        updateModalMessage('Password vault created. This device is synced. On your other device, enter the same password and choose CONNECT EXISTING.', false);
       } catch (error) {
         syncReady = false;
         setStatus('ERROR', error.message);
@@ -510,10 +582,11 @@
 
     el('sync-join-btn').addEventListener('click', async function () {
       var button = el('sync-join-btn');
+      var password = el('sync-password-input').value;
       button.disabled = true;
       try {
-        await connectVault(el('sync-key-input').value, 'join');
-        updateModalMessage('This device is now connected. Your data will sync automatically.', false);
+        await connectVault(password, 'join');
+        updateModalMessage('Connected. Your LOCK-IN data will now sync with your other devices.', false);
         window.setTimeout(closeSyncModal, 900);
       } catch (error) {
         syncReady = false;
@@ -522,6 +595,10 @@
       } finally {
         button.disabled = false;
       }
+    });
+
+    el('sync-password-input').addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') el('sync-join-btn').click();
     });
   }
 
@@ -543,7 +620,7 @@
     window.addEventListener('focus', syncFromCloud);
     window.addEventListener('online', function () {
       if (syncKey && !syncReady) {
-        connectVault(syncKey, 'join').catch(function (error) {
+        connectVaultWithId(syncKey, 'join').catch(function (error) {
           setStatus('OFFLINE', 'Could not reconnect: ' + error.message + ' Your local data remains available.');
         });
       } else if (syncPending) scheduleSave();
@@ -557,14 +634,14 @@
     });
 
     var savedKey = localStorage.getItem(KEY_STORAGE);
-    if (savedKey) {
+    if (savedKey && validVaultId(savedKey)) {
       syncKey = savedKey;
-      connectVault(savedKey, 'join').catch(function (error) {
+      connectVaultWithId(savedKey, 'join').catch(function (error) {
         syncReady = false;
-        setStatus('OFFLINE', 'Could not connect: ' + error.message + ' Your local data remains available.');
+        setStatus('OFFLINE', 'Could not connect: ' + error.message + ' Your local data remains available. Open Configure Sync to retry.');
       });
     } else {
-      setStatus('LOCAL', 'This device is saving locally. Set up a vault to sync with your phone or laptop.');
+      setStatus('LOCAL', 'This device is saving locally. Set one password to sync LOCK-IN and PAINTROOM.');
     }
   }
 
