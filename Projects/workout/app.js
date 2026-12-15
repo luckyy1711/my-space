@@ -18,7 +18,7 @@ function sessionsOn(date){return db.sessions.filter(s=>s.date===date)}
 function completedDates(){return new Set(db.sessions.filter(s=>s.status==='completed').map(s=>s.date))}
 function pct(a,b){return b?Math.round(a/b*100):0}
 function fmtDuration(sec){const m=Math.floor(sec/60),s=sec%60;return m+'m '+String(s).padStart(2,'0')+'s'}
-function fmtClock(sec){sec=Math.max(0,Math.floor(sec||0));const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return [h,m,s].map(n=>String(n).padStart(2,'0')).join(':')}
+function fmtClock(sec){sec=Math.max(0,Math.floor(sec||0));const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return [h,m,s].map(n=>String(n).padStart(2,'0')).join(':')}function fmtTimerClock(sec){sec=Math.max(0,Math.floor(sec||0));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
 let sessionClockInterval=null;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200)}
 function unitValue(v){return v===''||v==null?'':Number(v)}
@@ -115,16 +115,16 @@ function guidedTimerFinished(){
  const g=db.draft?.guided;if(!g)return;
  g.timerRunning=false;g.timerEndsAt=null;g.remainingSeconds=0;
  if(g.phase==='countdown')guidedEnterTarget();
- else if(g.phase==='timed'){g.warmupIndex++;toast('Warm-up complete. Next step.');guidedPrepareNext()}
+ else if(g.phase==='timed'){d.warmups[g.warmupIndex]=true;g.warmupIndex++;toast('Warm-up complete. Next step.');guidedPrepareNext()}
  else if(g.phase==='rest'){if(prefs.sound)beep();toast('Rest complete. Get ready.');guidedAfterRest()}
  save();
  if(page==='guided')render();
 }
 function guidedPausePlay(){
  const d=db.draft,g=d?.guided;if(!d||!g)return;
- if(g.timerRunning){
-  g.remainingSeconds=guidedRemaining(g);g.timerRunning=false;g.timerEndsAt=null;
-  if(!d.paused){d.pausedAt=Date.now();d.paused=true}
+ if(!d.paused){
+  if(g.timerRunning){g.remainingSeconds=guidedRemaining(g);g.timerRunning=false;g.timerEndsAt=null}
+  d.pausedAt=Date.now();d.paused=true;
  }else{
   if(d.pausedAt){d.startedAt+=Date.now()-d.pausedAt;d.pausedAt=null}
   d.paused=false;
@@ -160,8 +160,8 @@ function guidedSkipSet(){
  else{g.exerciseIndex++;g.setIndex=0}
 }
 function guidedCompleteWarmup(){
- const g=db.draft?.guided;if(!g||g.phase!=='prompt')return;
- g.warmupIndex++;guidedPrepareNext();save();if(page==='guided')render();
+ const d=db.draft,g=d?.guided;if(!g||g.phase!=='prompt')return;
+ d.warmups[g.warmupIndex]=true;g.warmupIndex++;guidedPrepareNext();save();if(page==='guided')render();
 }
 function guidedCompleteSet(){
  const d=db.draft,g=d?.guided;if(!d||g.phase!=='exercise')return;
@@ -179,7 +179,7 @@ function tickGuided(){
  const g=db.draft?.guided;
  if(!g||!g.timerRunning||!g.timerEndsAt)return;
  const remain=Math.max(0,Math.ceil((g.timerEndsAt-Date.now())/1000));
- document.querySelectorAll('[data-guided-clock]').forEach(el=>el.textContent=String(remain).padStart(2,'0'));
+ document.querySelectorAll('[data-guided-clock]').forEach(el=>el.textContent=fmtTimerClock(remain));
  if(Date.now()>=g.timerEndsAt){guidedTimerFinished();return}
 }
 function guidedStepInfo(d,g){
@@ -215,15 +215,15 @@ function renderGuidedPage(){
  let main='';
  if(g.phase==='exercise'){
   const e=d.exercises[g.exerciseIndex],set=e.sets[g.setIndex];
-  main='<div class="guided-set-fields"><label>WEIGHT ('+prefs.unit.toUpperCase()+')<input id="guidedWeight" type="number" min="0" step=".5" placeholder="Enter weight" value="'+esc(set.weight)+'"></label><label>ACTUAL REPS<input id="guidedReps" type="number" min="0" step="1" placeholder="'+esc(WORKOUTS[d.name].exercises[g.exerciseIndex][2])+'" value="'+esc(set.reps)+'"></label></div><button class="btn guided-primary-action" id="guidedSetDone">SET COMPLETE · START REST ↗</button>';
+  main='<div class="guided-set-fields"><label>WEIGHT ('+prefs.unit.toUpperCase()+')<input id="guidedWeight" type="number" min="0" step=".5" placeholder="Enter weight" value="'+esc(set.weight)+'"></label><label>ACTUAL REPS<input id="guidedReps" type="number" min="0" step="1" placeholder="'+esc(WORKOUTS[d.name].exercises[g.exerciseIndex][2])+'" value="'+esc(set.reps)+'"></label></div><button class="btn guided-primary-action" id="guidedSetDone">SET COMPLETE · START REST ↗</button><div class="guided-controls guided-secondary-controls"><button class="btn-outline" id="guidedPause">'+(d.paused?'RESUME SESSION':'PAUSE SESSION')+'</button><button class="btn-quiet" id="guidedSkip">SKIP THIS SET →</button></div>';
  }else if(g.phase==='prompt'){
-  main='<div class="guided-instruction">Complete '+esc(info.detail)+' at a controlled pace, then continue.</div><button class="btn guided-primary-action" id="guidedWarmDone">WARM-UP COMPLETE ↗</button>';
+  main='<div class="guided-instruction">Complete '+esc(info.detail)+' at a controlled pace, then continue.</div><button class="btn guided-primary-action" id="guidedWarmDone">WARM-UP COMPLETE ↗</button><div class="guided-controls guided-secondary-controls"><button class="btn-outline" id="guidedPause">'+(d.paused?'RESUME SESSION':'PAUSE SESSION')+'</button><button class="btn-quiet" id="guidedSkip">SKIP STEP →</button></div>';
  }else if(g.phase==='complete'){
   main='<div class="guided-complete"><div class="today-meta">THAT’S THE SESSION</div><h2>Workout complete.</h2><p>'+c.done+' of '+c.total+' planned sets recorded. Your duration and set data will be saved to History.</p><button class="btn" id="guidedFinish">FINISH & SAVE WORKOUT ↗</button></div>';
  }else{
-  main='<div class="guided-instruction">'+(g.phase==='countdown'?'Get into position. The next activity starts automatically.':g.phase==='rest'?'Rest now. Your next set or exercise is shown above.':'Keep moving until the timer reaches zero.')+'</div><div class="guided-controls"><button class="btn-outline" id="guidedPause">'+(g.timerRunning?'PAUSE':'PLAY')+'</button><button class="btn-outline" id="guidedMinus">−15 SEC</button><button class="btn-outline" id="guidedPlus">+15 SEC</button><button class="btn-outline" id="guidedRestart">RESTART</button><button class="btn-quiet" id="guidedSkip">SKIP STEP →</button></div>';
+  main='<div class="guided-instruction">'+(g.phase==='countdown'?'Get into position. The next activity starts automatically.':g.phase==='rest'?'Rest now. Your next set or exercise is shown above.':'Keep moving until the timer reaches zero.')+'</div><div class="guided-controls"><button class="btn-outline" id="guidedPause">'+(d.paused?'RESUME':'PAUSE')+'</button><button class="btn-outline" id="guidedMinus">−15 SEC</button><button class="btn-outline" id="guidedPlus">+15 SEC</button><button class="btn-outline" id="guidedRestart">RESTART</button><button class="btn-quiet" id="guidedSkip">SKIP STEP →</button></div>';
  }
- const clock=timerPhase?String(remaining).padStart(2,'0'):'—';
+ const clock=timerPhase?fmtTimerClock(remaining):'—';
  return head('GUIDED PLAYER · '+esc(d.name),'Follow the next step.','Workout time '+fmtClock(sessionElapsed(d))+' · '+c.done+'/'+c.total+' sets logged')+
   '<div class="guided-player panel"><div class="guided-player-head"><span class="tag">'+info.kind+'</span><span class="guided-progress">'+(g.phase==='complete'?'100%':Math.round((g.warmupIndex+g.exerciseIndex)/Math.max(1,guidedWarmups(d).length+d.exercises.length)*100)+'%')+'</span></div><div class="guided-progress-track"><span style="width:'+(g.phase==='complete'?100:Math.round((g.warmupIndex+g.exerciseIndex)/Math.max(1,guidedWarmups(d).length+d.exercises.length)*100))+'%"></span></div><div class="guided-step-copy"><div class="guided-kicker">'+(g.phase==='countdown'?'STARTING IN':g.phase==='rest'?'REST TIMER':g.phase==='timed'?'MOVE UNTIL ZERO':g.phase==='exercise'?'YOUR NEXT SET':g.phase==='prompt'?'REP-BASED WARM-UP':'SESSION STATUS')+'</div><h2>'+esc(info.title)+'</h2><p>'+esc(info.detail)+'</p></div>'+(timerPhase?'<div class="guided-clock" data-guided-clock>'+clock+'</div>':'<div class="guided-no-clock">'+(g.phase==='exercise'?'READY FOR YOUR SET':'NO TIMER · COMPLETE WHEN READY')+'</div>')+main+'</div>'+
   '<div class="guided-footer"><span><i class="live-dot"></i> AUTO-SAVING · '+esc(d.name)+'</span><button class="text-link" id="guidedAbandon">END SESSION</button></div>';
