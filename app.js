@@ -25,6 +25,7 @@ const PROJECTS = [
     category: 'Productivity',
     url: './Projects/workout/index.html',
     status: 'active',
+    statusLabel: 'FITNESS',
     icon: 'TL',
   },
   {
@@ -34,6 +35,7 @@ const PROJECTS = [
     category: 'Productivity',
     url: './Projects/lock-in/index.html',
     status: 'active',
+    statusLabel: 'DAILY SYSTEM',
     icon: 'LI',
     featured: true,
   },
@@ -44,6 +46,7 @@ const PROJECTS = [
     category: 'Creative',
     url: './Projects/paintroom/index.html',
     status: 'active',
+    statusLabel: 'CREATIVE STUDIO',
     icon: 'PR',
   },
 ];;
@@ -123,7 +126,7 @@ function cardHTML(p) {
         <div class="card-icon" aria-hidden="true">${esc(p.icon || p.name.slice(0,2).toUpperCase())}</div>
         <span class="card-status" data-status="${esc(p.status)}">
           <span class="s-dot" aria-hidden="true"></span>
-          ${esc(p.status)}
+          ${esc(p.statusLabel || p.status)}
         </span>
       </div>
       <div class="card-body">
