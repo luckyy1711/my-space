@@ -8,3 +8,5 @@ body.light .topbar{background:#f7f9f6ee}
 body.light .today-card{background:#e5eee8;border-color:#c5d7cb}
 body.light .set-table input,body.light .notes,body.light .setting-row input,body.light .setting-row select{background:#f7f9f6;color:var(--text)}
 body.light .timer-dock{background:#e5eee8;color:var(--text)}
+
+.cal-cell.missed{border-color:#51463a;color:#c9a879}
