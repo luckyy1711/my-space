@@ -49,7 +49,7 @@ body.light .timer-dock{background:#e5eee8;color:var(--text)}
  .timer-completion{gap:22px}
  .timer-completion strong{font-size:16px}
  .timer-page-actions>*{flex:1}
- .sidebar nav .nav-item{width:14.2857%;font-size:6.5px!important}
+ .sidebar nav .nav-item{width:16.6667%;font-size:7px!important}
 }
 
 
