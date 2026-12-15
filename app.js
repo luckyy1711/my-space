@@ -32,7 +32,7 @@ const PROJECTS = [
     name: 'LOCK IN',
     desc: 'Personal daily habit tracker and productivity system.',
     category: 'Productivity',
-    url: './Projects/lock-in/index.html', // Local project page inside this repository
+    url: './Projects/lock-in/index.html',
     status: 'active',
     icon: 'LI',
     featured: true,
@@ -46,53 +46,7 @@ const PROJECTS = [
     status: 'active',
     icon: 'PR',
   },
-  {
-    id: 'reading-log',
-    name: 'Reading Log',
-    desc: 'A quiet ledger of everything read, quoted, and abandoned.',
-    category: 'Writing',
-    url: 'https://example.com/reading',
-    status: 'active',
-    icon: 'RL',
-  },
-  {
-    id: 'signal',
-    name: 'Signal',
-    desc: 'A minimal RSS reader for slow mornings.',
-    category: 'Tools',
-    url: 'https://example.com/signal',
-    status: 'wip',
-    icon: 'SG',
-  },
-  {
-    id: 'atlas',
-    name: 'Atlas',
-    desc: 'A tiny map of every city I have walked through.',
-    category: 'Experiments',
-    url: 'https://example.com/atlas',
-    status: 'wip',
-    icon: 'AT',
-    tall: true,
-  },
-  {
-    id: 'night-notes',
-    name: 'Night Notes',
-    desc: 'A journal that only opens after midnight.',
-    category: 'Writing',
-    url: 'https://example.com/night-notes',
-    status: 'active',
-    icon: 'NN',
-  },
-  {
-    id: 'archive',
-    name: 'The Archive',
-    desc: 'Every side project I have ever shipped, in one cold room.',
-    category: 'Archived',
-    url: 'https://example.com/archive',
-    status: 'archived',
-    icon: 'AR',
-  },
-];
+];;
 
 /* ============================================================
    STATE
