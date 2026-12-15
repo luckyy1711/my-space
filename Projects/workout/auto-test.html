@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b0b">
+<title>AUTO TEST — TRAINING LOG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="auto-test.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark">M.</span><span>TRAINING LOG</span></a>
+  <div class="top-meta"><span class="live-dot"></span> AUTO TEST · LOCAL MODE</div>
+</header>
+<main class="page">
+  <section class="intro">
+    <div class="eyebrow">EXPERIMENTAL TRAINING MODE</div>
+    <h1>One flow.<br><em>No manual switching.</em></h1>
+    <p>Start once. The timer moves through each activity, starts the rest automatically, and tells you what is coming next.</p>
+  </section>
+
+  <section class="toolbar">
+    <label class="routine-picker">WORKOUT PLAN
+      <select id="routine"></select>
+    </label>
+    <div class="main-actions">
+      <button class="btn primary" id="startWorkout">START WORKOUT</button>
+      <button class="btn" id="continueWorkout" disabled>CONTINUE WORKOUT</button>
+      <button class="btn quiet" id="resetWorkout">RESET WORKOUT</button>
+    </div>
+  </section>
+
+  <section class="player-grid">
+    <aside class="timer-panel">
+      <div class="panel-top">
+        <span class="eyebrow" id="timerPhase">READY</span>
+        <span class="state-pill" id="runState">NOT STARTED</span>
+      </div>
+      <div class="timer-value" id="timerValue">00:00</div>
+      <div class="timer-caption" id="timerCaption">WAITING TO START</div>
+      <div class="timer-controls">
+        <button class="control main-control" id="pauseTimer" disabled>Ⅱ PAUSE</button>
+        <button class="control" id="minusTime" disabled>−15s</button>
+        <button class="control" id="plusTime" disabled>+15s</button>
+      </div>
+      <div class="timer-foot">
+        <div><span>WORKOUT</span><b id="totalClock">00:00</b></div>
+        <div><span>COMPLETED</span><b id="stepCount">0 / 0</b></div>
+      </div>
+    </aside>
+
+    <section class="activity-panel">
+      <div class="activity-top">
+        <span class="eyebrow" id="activityLabel">UP NEXT</span>
+        <span class="sequence" id="sequenceLabel">—</span>
+      </div>
+      <div id="activityContent" class="activity-content">
+        <div class="ready-mark">▶</div>
+        <h2>Ready when you are.</h2>
+        <p>Choose a workout above and press Start Workout. Your first step will begin after a five-second countdown.</p>
+      </div>
+      <div class="next-card hidden" id="nextCard">
+        <div class="eyebrow">AFTER THIS</div>
+        <div class="next-title" id="nextTitle">—</div>
+        <div class="next-detail" id="nextDetail">—</div>
+      </div>
+    </section>
+  </section>
+
+  <section class="progress-section">
+    <div class="progress-head"><span>SESSION PROGRESS</span><b id="progressText">0%</b></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-foot"><span id="progressWorkout">NO ACTIVE SESSION</span><span id="progressPlan">—</span></div>
+  </section>
+
+  <section class="note">
+    <span class="note-dot"></span>
+    <p><b>About the automatic work timer:</b> your plan lists reps, not work seconds. This test estimates a set at about 3 seconds per rep (using the middle of the rep range). Timed holds use the middle of their time range. Rest periods use the exact seconds in your workout plan. Use −15s / +15s to tune a timer while testing.</p>
+  </section>
+
+  <section class="finish-card hidden" id="finishCard">
+    <div class="eyebrow">SESSION FINISHED</div>
+    <h2>Workout complete.</h2>
+    <p id="finishSummary">Your session has been saved on this device.</p>
+    <button class="btn primary" id="newWorkout">START ANOTHER WORKOUT</button>
+  </section>
+</main>
+<div id="toast" class="toast"></div>
+<script src="data.js"></script>
+<script src="auto-test.js"></script>
+</body>
+</html>
