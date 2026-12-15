@@ -8,7 +8,7 @@ const todayISO=()=>{const d=new Date();return localDate(d)};
 function localDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function dateObj(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 function dayIndex(d=new Date()){return (d.getDay()+6)%7}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function load(){try{const x=JSON.parse(localStorage.getItem(STORE)||'null');if(x&&x.version===1&&Array.isArray(x.sessions)){db={...db,...x};}}catch(e){console.warn('Workout data could not be read; using a safe empty store.',e)}try{const p=JSON.parse(localStorage.getItem(STORE+'.prefs')||'null');if(p)prefs={...prefs,...p}}catch{}}
 function save(){localStorage.setItem(STORE,JSON.stringify(db))}
 function savePrefs(){localStorage.setItem(STORE+'.prefs',JSON.stringify(prefs))}
