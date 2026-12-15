@@ -91,3 +91,6 @@ body.light .guided-set-fields input{background:#f7f9f6;color:var(--text)}
 }
 
 @media(max-width:580px){.guided-secondary-controls button{flex:1}.guided-controls{gap:6px}}
+
+/* Keep the Auto Test navigation link visually identical to the sidebar buttons. */
+.auto-test-link{text-decoration:none}
