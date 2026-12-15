@@ -72,10 +72,10 @@ function guidedRemaining(g=db.draft?.guided){
  return g.timerRunning&&g.timerEndsAt?Math.max(0,Math.ceil((g.timerEndsAt-Date.now())/1000)):Math.max(0,g.remainingSeconds||0);
 }
 function guidedStartTimer(seconds){
- const g=db.draft.guided;
+ const d=db.draft,g=d.guided;
  g.remainingSeconds=Math.max(1,Math.round(seconds));
- g.timerEndsAt=Date.now()+g.remainingSeconds*1000;
- g.timerRunning=true;
+ if(d.paused){g.timerEndsAt=null;g.timerRunning=false}
+ else{g.timerEndsAt=Date.now()+g.remainingSeconds*1000;g.timerRunning=true}
  save();
 }
 function guidedStartCountdown(target){
@@ -112,7 +112,7 @@ function guidedAfterRest(){
  guidedPrepareNext();
 }
 function guidedTimerFinished(){
- const g=db.draft?.guided;if(!g)return;
+ const d=db.draft,g=d?.guided;if(!g)return;
  g.timerRunning=false;g.timerEndsAt=null;g.remainingSeconds=0;
  if(g.phase==='countdown')guidedEnterTarget();
  else if(g.phase==='timed'){d.warmups[g.warmupIndex]=true;g.warmupIndex++;toast('Warm-up complete. Next step.');guidedPrepareNext()}
@@ -135,7 +135,7 @@ function guidedPausePlay(){
 function guidedAdjustTimer(delta){
  const g=db.draft?.guided;if(!g||!['countdown','timed','rest'].includes(g.phase))return;
  const next=Math.max(1,guidedRemaining(g)+delta);
- g.remainingSeconds=next;g.timerEndsAt=Date.now()+next*1000;g.timerRunning=true;
+ g.remainingSeconds=next;if(db.draft.paused){g.timerEndsAt=null;g.timerRunning=false}else{g.timerEndsAt=Date.now()+next*1000;g.timerRunning=true}
  save();render();
 }
 function guidedRestartTimer(){
@@ -160,11 +160,11 @@ function guidedSkipSet(){
  else{g.exerciseIndex++;g.setIndex=0}
 }
 function guidedCompleteWarmup(){
- const d=db.draft,g=d?.guided;if(!g||g.phase!=='prompt')return;
+ const d=db.draft,g=d?.guided;if(!g||g.phase!=='prompt'||d.paused)return;
  d.warmups[g.warmupIndex]=true;g.warmupIndex++;guidedPrepareNext();save();if(page==='guided')render();
 }
 function guidedCompleteSet(){
- const d=db.draft,g=d?.guided;if(!d||g.phase!=='exercise')return;
+ const d=db.draft,g=d?.guided;if(!d||g.phase!=='exercise'||d.paused)return;
  const e=d.exercises[g.exerciseIndex],set=e.sets[g.setIndex],weight=$('#guidedWeight'),reps=$('#guidedReps');
  if(weight)set.weight=weight.value;
  if(reps)set.reps=reps.value;
