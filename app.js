@@ -19,6 +19,15 @@
    ------------------------------------------------------------ */
 const PROJECTS = [
   {
+    id: 'workout',
+    name: 'TRAINING LOG',
+    desc: 'A personal workout tracker for sessions, sets, rest timers, and progress.',
+    category: 'Productivity',
+    url: './Projects/workout/index.html',
+    status: 'active',
+    icon: 'TL',
+  },
+  {
     id: 'lock-in',
     name: 'LOCK IN',
     desc: 'Personal daily habit tracker and productivity system.',
