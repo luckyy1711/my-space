@@ -52,8 +52,7 @@ function buildPlan(name){
  for(let i=0;i<plan.length;i++){
   if(plan[i].kind==='exercise'&&i<plan.length-1)plan[i].restAfter=plan[i].restSeconds;
  }
- // Warm-up activities flow one into the next without an inserted break.
- for(let i=0;i<plan.length;i++)if(plan[i].kind==='warmup')plan[i].restAfter=0;
+ // Warm-ups use a short automatic 10-second transition rest before the next movement.
  return plan;
 }
 function makeSession(name){
