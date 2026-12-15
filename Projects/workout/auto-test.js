@@ -10,7 +10,7 @@ const fmt=sec=>{sec=Math.max(0,Math.floor(sec||0));return String(Math.floor(sec/
 const now=()=>Date.now();
 let db={active:null,history:[]},tickId=null,toastId=null;
 const todayPlan=SCHEDULE[dayIndex()];
-function readStore(){try{const v=JSON.parse(localStorage.getItem(STORE)||'null');if(v&&typeof v==='object')db={...db,...v}}catch(e){console.warn('Auto Test data could not be loaded.',e)}}
+function readStore(){try{const v=JSON.parse(localStorage.getItem(STORE)||'null');if(v&&typeof v==='object')db={...db,...v}}catch(e){console.warn('Workout Flow data could not be loaded.',e)}}
 function save(){localStorage.setItem(STORE,JSON.stringify(db))}
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastId);toastId=setTimeout(()=>$('toast').classList.remove('show'),2200)}
 function group(name){return name.startsWith('PUSH')?'push':name.startsWith('PULL')?'pull':'legs'}
@@ -80,12 +80,12 @@ function setPhase(s,phase,seconds){
 function startWorkout(){
  const name=$('routine').value;
  if(!WORKOUTS[name])return;
- if(current()&&current().phase!=='complete'&&!confirm('Start a new '+name+' test session and replace the unfinished '+current().name+' session?'))return;
+ if(current()&&current().phase!=='complete'&&!confirm('Start a new '+name+' session and replace the unfinished '+current().name+' session?'))return;
  db.active=makeSession(name);$('finishCard').classList.add('hidden');save();render();toast('Workout started · get ready');
 }
 function resetWorkout(){
  if(!current()){render();return}
- if(!confirm('Reset this test workout and return to the beginning?'))return;
+ if(!confirm('Reset this workout and return to the beginning?'))return;
  db.active=null;save();$('finishCard').classList.add('hidden');render();toast('Workout reset');
 }
 function continueWorkout(){
