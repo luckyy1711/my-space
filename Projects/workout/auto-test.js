@@ -119,9 +119,9 @@ function moveNext(){
 }
 function onTimerEnd(){
  const s=current();if(!s||!s.running)return;
- if(s.phase==='countdown'){const first=s.plan[s.index];if(!first){finishSession();return}setPhase(s,'work',first.duration);return}
- if(s.phase==='work'){completeWorkStep();return}
- if(s.phase==='rest'){moveNext();return}
+ if(s.phase==='countdown'){const first=s.plan[s.index];if(!first){finishSession();return}setPhase(s,'work',first.duration);render();return}
+ if(s.phase==='work'){completeWorkStep();render();return}
+ if(s.phase==='rest'){moveNext();render();return}
 }
 function pausePlay(){
  const s=current();if(!s||s.phase==='complete')return;
