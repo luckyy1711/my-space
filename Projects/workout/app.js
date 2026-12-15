@@ -33,7 +33,7 @@ function longestStreak(){const done=completedDates(),dates=[...done].sort();let 
 function lastSession(){return [...db.sessions].filter(s=>s.status==='completed').sort((a,b)=>b.finishedAt-a.finishedAt)[0]}
 function previousPerformance(exercise){const sessions=[...db.sessions].filter(s=>s.status==='completed').sort((a,b)=>b.finishedAt-a.finishedAt);for(const s of sessions){const e=s.exercises.find(x=>x.name===exercise);if(e){const set=e.sets.filter(x=>x.done).slice(-1)[0];if(set)return (set.weight||'—')+' '+prefs.unit+' × '+(set.reps||'—')+' reps · '+s.date}}return 'No previous log'}
 function dayStatus(iso){if(SCHEDULE[dayIndex(dateObj(iso))]==='REST DAY')return 'rest';if(completedDates().has(iso))return 'done';if(iso<todayISO())return 'missed';return iso===todayISO()?'today':'upcoming'}
-function begin(name,date=todayISO()){if(name==='REST DAY'){selectedDay=date;setPage('home');return}if(db.draft&&db.draft.date===date&&db.draft.name===name){page='session';render();return}db.draft={id:'draft-'+date+'-'+Date.now(),name,date,startedAt:Date.now(),elapsed:0,paused:false,pausedAt:null,notes:'',warmups:{},exercises:WORKOUTS[name].exercises.map(e=>({name:e[0],sets:Array.from({length:e[1]},()=>({weight:'',reps:'',done:false}))})),skipped:[]};save();page='session';render()}
+function begin(name,date=todayISO(),mode='manual'){if(name==='REST DAY'){selectedDay=date;setPage('home');return}if(db.draft&&db.draft.date===date&&db.draft.name===name){page=db.draft.mode==='guided'?'guided':'session';render();return}db.draft={id:'draft-'+date+'-'+Date.now(),name,date,mode,startedAt:Date.now(),elapsed:0,paused:false,pausedAt:null,notes:'',warmups:{},guided:mode==='guided'?makeGuidedState():null,exercises:WORKOUTS[name].exercises.map(e=>({name:e[0],sets:Array.from({length:e[1]},()=>({weight:'',reps:'',done:false}))})),skipped:[]};save();page=mode==='guided'?'guided':'session';render()}
 function draftCounts(d=db.draft){let total=0,done=0;d.exercises.forEach(e=>e.sets.forEach(s=>{total++;if(s.done)done++}));return{total,done}}
 function sessionElapsed(d){return Math.max(0,Math.floor((Date.now()-d.startedAt)/1000)-(d.pausedAt?Math.floor((Date.now()-d.pausedAt)/1000):0)+(d.elapsed||0))}
 function warmupGroup(name){return name.startsWith('PUSH')?'push':name.startsWith('PULL')?'pull':'legs'}
@@ -58,6 +58,181 @@ return head('YOUR RECORD','History & sessions.','Every finished session, exactly
 function renderSessionDetail(id){const s=db.sessions.find(x=>x.id===id);if(!s)return toast('Session not found');app.innerHTML=head('SESSION RECORD',s.name,s.date,'<button class="btn-outline" id="backHistory">← BACK</button>')+'<div class="grid stats">'+stat('DURATION',fmtDuration(s.duration||0),'Total session time')+stat('EXERCISES',s.exercises.length,'In this session')+stat('SETS COMPLETED',s.setsCompleted,'Recorded sets')+stat('TRAINING VOLUME',Math.round(s.volume||0)+' '+prefs.unit,'Weight × reps')+'</div><div class="exercise-list">'+s.exercises.map(e=>'<section class="exercise"><h3>'+e.name+'</h3><table class="set-table"><thead><tr><th>SET</th><th>WEIGHT</th><th>REPS</th><th>STATUS</th></tr></thead><tbody>'+e.sets.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.weight||'—')+' '+prefs.unit+'</td><td>'+esc(x.reps||'—')+'</td><td>'+(x.done?'✓ DONE':'—')+'</td></tr>').join('')+'</tbody></table></section>').join('')+'</div><div class="panel" style="margin-top:14px"><span class="tag">NOTES</span><p class="sub">'+esc(s.notes||'No notes recorded.')+'</p></div>';$('#backHistory').onclick=()=>setPage('history')}
 function renderProgress(){const done=db.sessions.filter(s=>s.status==='completed'),volume=done.reduce((n,s)=>n+(s.volume||0),0),sets=done.reduce((n,s)=>n+(s.setsCompleted||0),0);let weeks=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i*7);const start=weekStart(d),end=new Date(start);end.setDate(end.getDate()+6);const n=done.filter(s=>dateObj(s.date)>=start&&dateObj(s.date)<=end).length;weeks.push({label:start.toLocaleDateString(undefined,{day:'numeric',month:'short'}),n})}
 const names=[...new Set(done.flatMap(s=>s.exercises.map(e=>e.name)))];return head('MEASURE WHAT MATTERS','Progress, not guesses.','Only saved workout records are used in these numbers.')+'<div class="grid stats">'+stat('TOTAL WORKOUTS',done.length,'Completed sessions')+stat('TOTAL SETS',sets,'Completed sets')+stat('TOTAL VOLUME',Math.round(volume)+' '+prefs.unit,'Weight × reps')+stat('MONTHLY CONSISTENCY',monthlyPct()+'%','Scheduled sessions completed')+stat('LONGEST STREAK',longestStreak(),'Training days')+'</div><div class="grid two-col"><div class="panel"><div class="section-title">Weekly consistency</div><p class="sub">Completed workouts per week · last six weeks</p><div class="bars">'+weeks.map(w=>'<div class="bar-col"><div class="bar" style="height:'+Math.max(2,w.n/6*100)+'%"></div><span class="bar-label">'+w.label+'</span><span class="bar-label">'+w.n+'</span></div>').join('')+'</div></div><div class="panel"><div class="section-title">Consistency snapshot</div><div class="setting-row"><div><strong>This week</strong><small>Scheduled training days completed</small></div><b>'+weeklyPct()+'%</b></div><div class="setting-row"><div><strong>Current streak</strong><small>Rest days do not break streaks</small></div><b>'+streak()+'</b></div><div class="setting-row"><div><strong>Monthly sessions</strong><small>Completed this month</small></div><b>'+done.filter(s=>s.date.slice(0,7)===todayISO().slice(0,7)).length+'</b></div></div></div><div class="section-row"><span class="section-title">Exercise performance</span></div><div class="panel">'+(names.length?names.map(n=>{const records=done.flatMap(s=>s.exercises.filter(e=>e.name===n).flatMap(e=>e.sets.filter(x=>x.done).map(x=>({date:s.date,weight:x.weight,reps:x.reps})))).filter(x=>x.weight!==''||x.reps!=='').slice(-12);return '<div class="section-row"><b>'+n+'</b><span class="tag">'+records.length+' SET RECORDS</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>DATE</th><th>WEIGHT ('+prefs.unit.toUpperCase()+')</th><th>REPS</th></tr></thead><tbody>'+records.map(x=>'<tr><td>'+x.date+'</td><td>'+esc(x.weight||'—')+'</td><td>'+esc(x.reps||'—')+'</td></tr>').join('')+'</tbody></table></div>'}).join(''):'<div class="empty-state">No exercise data yet. Log and finish a workout to see your progress.</div>')+'</div>'}
+
+function makeGuidedState(){
+ return {phase:'countdown',nextPhase:'warmup',warmupIndex:0,exerciseIndex:0,setIndex:0,remainingSeconds:5,timerEndsAt:Date.now()+5000,timerRunning:true,stepSeconds:5,afterRest:null,restSeconds:0};
+}
+function guidedWarmups(d=db.draft){return [...WARMUPS.general,...WARMUPS[warmupGroup(d.name)]]}
+function warmupSeconds(description){
+ const m=String(description||'').match(/(\d+)\s*sec(?:ond)?s?(?:\s*[×x]\s*(\d+))?/i);
+ return m?Number(m[1])*(Number(m[2])||1):0;
+}
+function guidedRemaining(g=db.draft?.guided){
+ if(!g)return 0;
+ return g.timerRunning&&g.timerEndsAt?Math.max(0,Math.ceil((g.timerEndsAt-Date.now())/1000)):Math.max(0,g.remainingSeconds||0);
+}
+function guidedStartTimer(seconds){
+ const g=db.draft.guided;
+ g.remainingSeconds=Math.max(1,Math.round(seconds));
+ g.timerEndsAt=Date.now()+g.remainingSeconds*1000;
+ g.timerRunning=true;
+ save();
+}
+function guidedStartCountdown(target){
+ const g=db.draft.guided;
+ g.phase='countdown';g.nextPhase=target;g.stepSeconds=5;g.segmentSeconds=0;
+ guidedStartTimer(5);
+ if(page==='guided')render();
+}
+function guidedPrepareNext(){
+ const d=db.draft,g=d.guided;
+ if(g.warmupIndex<guidedWarmups(d).length){guidedStartCountdown('warmup');return}
+ if(g.exerciseIndex<d.exercises.length){guidedStartCountdown('exercise');return}
+ g.phase='complete';g.timerRunning=false;g.timerEndsAt=null;g.remainingSeconds=0;save();
+ if(page==='guided')render();
+}
+function guidedEnterTarget(){
+ const d=db.draft,g=d.guided;
+ if(g.nextPhase==='warmup'){
+  const step=guidedWarmups(d)[g.warmupIndex];
+  if(!step){g.warmupIndex++;guidedPrepareNext();return}
+  const seconds=warmupSeconds(step[1]);
+  if(seconds>0){g.phase='timed';g.segmentSeconds=seconds;g.stepSeconds=seconds;guidedStartTimer(seconds)}
+  else{g.phase='prompt';g.timerRunning=false;g.timerEndsAt=null;g.remainingSeconds=0;save()}
+ }else if(g.nextPhase==='exercise'){
+  g.phase='exercise';g.timerRunning=false;g.timerEndsAt=null;g.remainingSeconds=0;save();
+ }
+ if(page==='guided')render();
+}
+function guidedAfterRest(){
+ const d=db.draft,g=d.guided;
+ if(g.afterRest==='nextSet')g.setIndex++;
+ else if(g.afterRest==='nextExercise'){g.exerciseIndex++;g.setIndex=0}
+ g.afterRest=null;g.restSeconds=0;
+ guidedPrepareNext();
+}
+function guidedTimerFinished(){
+ const g=db.draft?.guided;if(!g)return;
+ g.timerRunning=false;g.timerEndsAt=null;g.remainingSeconds=0;
+ if(g.phase==='countdown')guidedEnterTarget();
+ else if(g.phase==='timed'){g.warmupIndex++;toast('Warm-up complete. Next step.');guidedPrepareNext()}
+ else if(g.phase==='rest'){if(prefs.sound)beep();toast('Rest complete. Get ready.');guidedAfterRest()}
+ save();
+ if(page==='guided')render();
+}
+function guidedPausePlay(){
+ const d=db.draft,g=d?.guided;if(!d||!g)return;
+ if(g.timerRunning){
+  g.remainingSeconds=guidedRemaining(g);g.timerRunning=false;g.timerEndsAt=null;
+  if(!d.paused){d.pausedAt=Date.now();d.paused=true}
+ }else{
+  if(d.pausedAt){d.startedAt+=Date.now()-d.pausedAt;d.pausedAt=null}
+  d.paused=false;
+  if(['countdown','timed','rest'].includes(g.phase))guidedStartTimer(Math.max(1,g.remainingSeconds||g.stepSeconds||5));
+ }
+ save();render();
+}
+function guidedAdjustTimer(delta){
+ const g=db.draft?.guided;if(!g||!['countdown','timed','rest'].includes(g.phase))return;
+ const next=Math.max(1,guidedRemaining(g)+delta);
+ g.remainingSeconds=next;g.timerEndsAt=Date.now()+next*1000;g.timerRunning=true;
+ save();render();
+}
+function guidedRestartTimer(){
+ const g=db.draft?.guided;if(!g)return;
+ let seconds=g.phase==='countdown'?5:g.phase==='timed'?g.segmentSeconds:g.phase==='rest'?g.restSeconds:0;
+ if(seconds>0){if(db.draft.pausedAt){db.draft.startedAt+=Date.now()-db.draft.pausedAt;db.draft.pausedAt=null}db.draft.paused=false;g.stepSeconds=seconds;guidedStartTimer(seconds);render()}
+}
+function guidedSkipStep(){
+ const d=db.draft,g=d?.guided;if(!d||!g)return;
+ if(g.phase==='countdown'||g.phase==='timed'||g.phase==='prompt'){
+  if(g.nextPhase==='warmup'||g.phase==='timed'||g.phase==='prompt')g.warmupIndex++;
+  else if(g.nextPhase==='exercise'||g.phase==='exercise')guidedSkipSet();
+  guidedPrepareNext();
+ }else if(g.phase==='exercise'){guidedSkipSet();guidedPrepareNext()}
+ else if(g.phase==='rest'){guidedAfterRest()}
+ else if(g.phase==='complete'){finish();return}
+ save();if(page==='guided')render();
+}
+function guidedSkipSet(){
+ const d=db.draft,g=d.guided;
+ if(g.setIndex+1<d.exercises[g.exerciseIndex].sets.length)g.setIndex++;
+ else{g.exerciseIndex++;g.setIndex=0}
+}
+function guidedCompleteWarmup(){
+ const g=db.draft?.guided;if(!g||g.phase!=='prompt')return;
+ g.warmupIndex++;guidedPrepareNext();save();if(page==='guided')render();
+}
+function guidedCompleteSet(){
+ const d=db.draft,g=d?.guided;if(!d||g.phase!=='exercise')return;
+ const e=d.exercises[g.exerciseIndex],set=e.sets[g.setIndex],weight=$('#guidedWeight'),reps=$('#guidedReps');
+ if(weight)set.weight=weight.value;
+ if(reps)set.reps=reps.value;
+ set.done=true;
+ const def=WORKOUTS[d.name].exercises[g.exerciseIndex];
+ const moreSets=g.setIndex+1<e.sets.length,moreExercises=g.exerciseIndex+1<d.exercises.length;
+ if(!moreSets&&!moreExercises){g.phase='complete';g.timerRunning=false;g.timerEndsAt=null;g.remainingSeconds=0;save();render();return}
+ g.phase='rest';g.afterRest=moreSets?'nextSet':'nextExercise';g.restSeconds=def[3];g.stepSeconds=def[3];
+ guidedStartTimer(def[3]);save();render();
+}
+function tickGuided(){
+ const g=db.draft?.guided;
+ if(!g||!g.timerRunning||!g.timerEndsAt)return;
+ const remain=Math.max(0,Math.ceil((g.timerEndsAt-Date.now())/1000));
+ document.querySelectorAll('[data-guided-clock]').forEach(el=>el.textContent=String(remain).padStart(2,'0'));
+ if(Date.now()>=g.timerEndsAt){guidedTimerFinished();return}
+}
+function guidedStepInfo(d,g){
+ if(g.phase==='countdown'){
+  if(g.nextPhase==='warmup'){const w=guidedWarmups(d)[g.warmupIndex];return {title:w?.[0]||'Warm-up',detail:w?.[1]||'Get ready',kind:'NEXT UP'}}
+  const e=d.exercises[g.exerciseIndex];return {title:e?.name||'Workout',detail:e?'Set '+(g.setIndex+1)+' of '+e.sets.length:'Get ready',kind:'NEXT UP'};
+ }
+ if(g.phase==='timed'){const w=guidedWarmups(d)[g.warmupIndex];return {title:w?.[0]||'Warm-up',detail:w?.[1]||'Timed warm-up',kind:'WARM-UP'}}
+ if(g.phase==='prompt'){const w=guidedWarmups(d)[g.warmupIndex];return {title:w?.[0]||'Warm-up',detail:w?.[1]||'Complete the movement',kind:'WARM-UP'}}
+ if(g.phase==='exercise'){const e=d.exercises[g.exerciseIndex],def=WORKOUTS[d.name].exercises[g.exerciseIndex];return {title:e?.name||'Exercise',detail:'SET '+(g.setIndex+1)+' OF '+e.sets.length+' · TARGET '+def[2]+' REPS',kind:'WORKOUT'}}
+ if(g.phase==='rest'){
+  const next=g.afterRest==='nextSet'?d.exercises[g.exerciseIndex]?.name:d.exercises[g.exerciseIndex+1]?.name;
+  const nextSet=g.afterRest==='nextSet'?'SET '+(g.setIndex+2):'NEXT EXERCISE';
+  return {title:'Recover',detail:'Next: '+(next||'Finish')+(next?' · '+nextSet:''),kind:'REST'};
+ }
+ return {title:'Session complete',detail:'You have reached the end of this workout.',kind:'COMPLETE'};
+}
+function renderGuidedPage(){
+ const d=db.draft;
+ if(!d){
+  const today=workoutFor(),last=lastSession();
+  return head('STEP-BY-STEP TRAINING','Guided workout.','Your workout runs itself: warm-up countdowns, set prompts and automatic rest timers.')+
+   '<div class="guided-empty panel"><div class="today-meta">TODAY’S PLAN</div><h2>'+(today==='REST DAY'?'REST DAY':today)+'</h2><p class="sub">'+(today==='REST DAY'?'Today is your recovery day. Choose any session below when you are ready.':WORKOUTS[today].muscles)+'</p>'+(today==='REST DAY'?'':'<button class="btn" data-guided-start="'+today+'">START GUIDED '+today+' ↗</button>')+'</div>'+
+   '<div class="section-row"><span class="section-title">Choose a workout</span><span class="tag">6 ROUTINES</span></div><div class="grid work-grid">'+Object.entries(WORKOUTS).map(([n,w])=>'<button class="work-card" data-guided-start="'+n+'"><span class="tag">'+w.exercises.length+' EXERCISES · '+plannedSets(n)+' SETS</span><h3>'+n+'</h3><p>'+w.muscles+'</p><div class="work-foot"><span>GUIDED MODE</span><span>START ↗</span></div></button>').join('')+'</div>'+
+   (last?'<p class="sub">Last session: '+last.name+' · '+last.date+'</p>':'');
+ }
+ if(d.mode!=='guided'||!d.guided){
+  return head('GUIDED PLAYER','A workout is already open.','There is a manual session in progress. Continue it or finish it before starting a guided session.')+
+   '<div class="guided-empty panel"><div class="today-meta">ACTIVE SESSION</div><h2>'+esc(d.name)+'</h2><button class="btn" id="goToWorkout">RETURN TO WORKOUT ↗</button></div>';
+ }
+ const g=d.guided,info=guidedStepInfo(d,g),c=draftCounts(),remaining=guidedRemaining(g);
+ const timerPhase=['countdown','timed','rest'].includes(g.phase);
+ let main='';
+ if(g.phase==='exercise'){
+  const e=d.exercises[g.exerciseIndex],set=e.sets[g.setIndex];
+  main='<div class="guided-set-fields"><label>WEIGHT ('+prefs.unit.toUpperCase()+')<input id="guidedWeight" type="number" min="0" step=".5" placeholder="Enter weight" value="'+esc(set.weight)+'"></label><label>ACTUAL REPS<input id="guidedReps" type="number" min="0" step="1" placeholder="'+esc(WORKOUTS[d.name].exercises[g.exerciseIndex][2])+'" value="'+esc(set.reps)+'"></label></div><button class="btn guided-primary-action" id="guidedSetDone">SET COMPLETE · START REST ↗</button>';
+ }else if(g.phase==='prompt'){
+  main='<div class="guided-instruction">Complete '+esc(info.detail)+' at a controlled pace, then continue.</div><button class="btn guided-primary-action" id="guidedWarmDone">WARM-UP COMPLETE ↗</button>';
+ }else if(g.phase==='complete'){
+  main='<div class="guided-complete"><div class="today-meta">THAT’S THE SESSION</div><h2>Workout complete.</h2><p>'+c.done+' of '+c.total+' planned sets recorded. Your duration and set data will be saved to History.</p><button class="btn" id="guidedFinish">FINISH & SAVE WORKOUT ↗</button></div>';
+ }else{
+  main='<div class="guided-instruction">'+(g.phase==='countdown'?'Get into position. The next activity starts automatically.':g.phase==='rest'?'Rest now. Your next set or exercise is shown above.':'Keep moving until the timer reaches zero.')+'</div><div class="guided-controls"><button class="btn-outline" id="guidedPause">'+(g.timerRunning?'PAUSE':'PLAY')+'</button><button class="btn-outline" id="guidedMinus">−15 SEC</button><button class="btn-outline" id="guidedPlus">+15 SEC</button><button class="btn-outline" id="guidedRestart">RESTART</button><button class="btn-quiet" id="guidedSkip">SKIP STEP →</button></div>';
+ }
+ const clock=timerPhase?String(remaining).padStart(2,'0'):'—';
+ return head('GUIDED PLAYER · '+esc(d.name),'Follow the next step.','Workout time '+fmtClock(sessionElapsed(d))+' · '+c.done+'/'+c.total+' sets logged')+
+  '<div class="guided-player panel"><div class="guided-player-head"><span class="tag">'+info.kind+'</span><span class="guided-progress">'+(g.phase==='complete'?'100%':Math.round((g.warmupIndex+g.exerciseIndex)/Math.max(1,guidedWarmups(d).length+d.exercises.length)*100)+'%')+'</span></div><div class="guided-progress-track"><span style="width:'+(g.phase==='complete'?100:Math.round((g.warmupIndex+g.exerciseIndex)/Math.max(1,guidedWarmups(d).length+d.exercises.length)*100))+'%"></span></div><div class="guided-step-copy"><div class="guided-kicker">'+(g.phase==='countdown'?'STARTING IN':g.phase==='rest'?'REST TIMER':g.phase==='timed'?'MOVE UNTIL ZERO':g.phase==='exercise'?'YOUR NEXT SET':g.phase==='prompt'?'REP-BASED WARM-UP':'SESSION STATUS')+'</div><h2>'+esc(info.title)+'</h2><p>'+esc(info.detail)+'</p></div>'+(timerPhase?'<div class="guided-clock" data-guided-clock>'+clock+'</div>':'<div class="guided-no-clock">'+(g.phase==='exercise'?'READY FOR YOUR SET':'NO TIMER · COMPLETE WHEN READY')+'</div>')+main+'</div>'+
+  '<div class="guided-footer"><span><i class="live-dot"></i> AUTO-SAVING · '+esc(d.name)+'</span><button class="text-link" id="guidedAbandon">END SESSION</button></div>';
+}
+function guidedAbandon(){
+ if(!db.draft)return;
+ if(confirm('End and discard this unfinished guided workout?')){db.draft=null;save();page='guided';render();toast('Guided session discarded')}
+}
+
 function renderTimerPage(){
  const d=db.draft;
  if(!d){
@@ -72,7 +247,7 @@ function renderTimerPage(){
 }
 function renderSettings(){return head('PREFERENCES','Your data. Your rules.','Everything is stored in this browser on this device.')+'<div class="panel"><div class="setting-row"><div><strong>Weight unit</strong><small>Used for set inputs and reports</small></div><select id="unit"><option value="kg" '+(prefs.unit==='kg'?'selected':'')+'>Kilograms (kg)</option><option value="lb" '+(prefs.unit==='lb'?'selected':'')+'>Pounds (lb)</option></select></div><div class="setting-row"><div><strong>Theme</strong><small>Choose your console appearance</small></div><select id="theme"><option value="dark" '+(prefs.theme==='dark'?'selected':'')+'>Dark</option><option value="light" '+(prefs.theme==='light'?'selected':'')+'>Light</option></select></div><div class="setting-row"><div><strong>Timer sound</strong><small>Play a short tone when rest ends</small></div><input id="sound" type="checkbox" '+(prefs.sound?'checked':'')+'></div><div class="setting-row"><div><strong>Export backup</strong><small>Download all sessions and preferences as JSON</small></div><button class="btn-outline" id="export">EXPORT JSON ↓</button></div><div class="setting-row"><div><strong>Import backup</strong><small>Validate a JSON backup before replacing local data</small></div><label class="btn-outline">IMPORT JSON ↑<input id="import" type="file" accept="application/json,.json" hidden></label></div><div class="setting-row"><div><strong>Reset unfinished workout</strong><small>Discard the current in-progress session</small></div><button class="btn-outline" id="resetDraft">RESET SESSION</button></div><div class="setting-row"><div><strong>Clear all workout data</strong><small>Removes saved sessions and active workout</small></div><button class="btn-outline" id="clearData">CLEAR DATA</button></div></div><p class="sub" style="margin-top:14px">Storage key: <code>'+STORE+'</code> · Schema v1 · No network sync.</p>'}
 function applyTheme(){document.body.classList.toggle('light',prefs.theme==='light')}
-function render(){const date=todayISO();$('#todayLabel').textContent=dateObj(date).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}).toUpperCase();if(page==='session'){app.innerHTML=renderSession();return}if(page==='home')app.innerHTML=renderHome();if(page==='workouts')app.innerHTML=renderWorkouts();if(page==='history')app.innerHTML=renderHistory();if(page==='progress')app.innerHTML=renderProgress();if(page==='settings')app.innerHTML=renderSettings();if(page==='timer')app.innerHTML=renderTimerPage()}
+function render(){const date=todayISO();$('#todayLabel').textContent=dateObj(date).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}).toUpperCase();if(page==='session'){app.innerHTML=renderSession();return}if(page==='home')app.innerHTML=renderHome();if(page==='workouts')app.innerHTML=renderWorkouts();if(page==='history')app.innerHTML=renderHistory();if(page==='progress')app.innerHTML=renderProgress();if(page==='settings')app.innerHTML=renderSettings();if(page==='timer')app.innerHTML=renderTimerPage();if(page==='guided')app.innerHTML=renderGuidedPage()}
 function toggleSessionPause(){
  const d=db.draft;if(!d)return;
  if(d.pausedAt){d.startedAt+=Date.now()-d.pausedAt;d.pausedAt=null;d.paused=false}
@@ -97,10 +272,10 @@ function toggleTimer(){if(timer.running){clearInterval(timer.interval);timer.run
 function beep(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=660;g.gain.value=.08;o.start();o.stop(c.currentTime+.22)}catch{}}
 function exportData(){const payload={app:'MY SPACE WORKOUT TRACKER',version:1,exportedAt:new Date().toISOString(),data:db,prefs};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='workout-backup-'+todayISO()+'.json';a.click();URL.revokeObjectURL(url);toast('Backup exported')}
 function importData(file){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);const candidate=x.data||x;if(x.version!==1||candidate.version!==1||!Array.isArray(candidate.sessions))throw Error('Unsupported backup format');if(!confirm('Replace current workout data with '+candidate.sessions.length+' imported session(s)?'))return;db={version:1,sessions:candidate.sessions,draft:candidate.draft||null,skips:candidate.skips||[]};if(x.prefs)prefs={...prefs,...x.prefs};save();savePrefs();render();toast('Backup imported')}catch(e){alert('Import failed: '+e.message)}};r.readAsText(file)}
-document.addEventListener('click',e=>{const nav=e.target.closest('[data-page]');if(nav){setPage(nav.dataset.page);return}const go=e.target.closest('[data-go]');if(go){setPage(go.dataset.go);return}const day=e.target.closest('[data-date]');if(day){const date=day.dataset.date;selectedDay=date;const name=workoutFor(date);if(name==='REST DAY'){toast('REST DAY · Recovery is part of the plan.');return}if(confirm(name+' · '+date+'\nOpen this scheduled workout?'))begin(name,date);return}const work=e.target.closest('[data-work]');if(work){begin(work.dataset.work);return}if(e.target.closest('#startToday')||e.target.closest('#startMain')){begin(workoutFor());return}const skip=e.target.closest('[data-skip]');if(skip){const i=Number(skip.dataset.skip),d=db.draft;if(d.skipped.includes(i))d.skipped=d.skipped.filter(x=>x!==i);else d.skipped.push(i);save();render();return}const sess=e.target.closest('[data-session]');if(sess){renderSessionDetail(sess.dataset.session);return}if(e.target.closest('#finishSession'))finish();if(e.target.closest('#pauseSession')||e.target.closest('#timerPauseSession'))toggleSessionPause();if(e.target.closest('#goToWorkout')){setPage('session');return}if(e.target.closest('#finishFromTimer')){finish();return}if(e.target.closest('#startTimerWorkout')){begin(workoutFor());return}if(e.target.closest('#openTimer')||e.target.closest('#quickTimer')){startTimer(90,'MANUAL REST')}if(e.target.closest('#timerToggle'))toggleTimer();if(e.target.closest('#timerMinus')){timer.left=Math.max(0,timer.left-15);timer.total=Math.max(0,timer.total-15);updateTimer()}if(e.target.closest('#timerPlus')){timer.left+=15;timer.total+=15;updateTimer()}if(e.target.closest('#timerSkip')){timer.left=0;timer.running=false;clearInterval(timer.interval);updateTimer()}if(e.target.closest('#timerClose')){$('#timerDock').classList.add('hidden');clearInterval(timer.interval);timer.running=false}});
-document.addEventListener('input',e=>{if(e.target.matches('[data-field]'))updateSet(e.target);if(e.target.id==='sessionNotes'&&db.draft){db.draft.notes=e.target.value;save()}});
+document.addEventListener('click',e=>{const nav=e.target.closest('[data-page]');if(nav){setPage(nav.dataset.page);return}const guidedStart=e.target.closest('[data-guided-start]');if(guidedStart){begin(guidedStart.dataset.guidedStart,todayISO(),'guided');return}const go=e.target.closest('[data-go]');if(go){setPage(go.dataset.go);return}const day=e.target.closest('[data-date]');if(day){const date=day.dataset.date;selectedDay=date;const name=workoutFor(date);if(name==='REST DAY'){toast('REST DAY · Recovery is part of the plan.');return}if(confirm(name+' · '+date+'\nOpen this scheduled workout?'))begin(name,date);return}const work=e.target.closest('[data-work]');if(work){begin(work.dataset.work);return}if(e.target.closest('#startToday')||e.target.closest('#startMain')){begin(workoutFor());return}const skip=e.target.closest('[data-skip]');if(skip){const i=Number(skip.dataset.skip),d=db.draft;if(d.skipped.includes(i))d.skipped=d.skipped.filter(x=>x!==i);else d.skipped.push(i);save();render();return}const sess=e.target.closest('[data-session]');if(sess){renderSessionDetail(sess.dataset.session);return}if(e.target.closest('#finishSession'))finish();if(e.target.closest('#pauseSession')||e.target.closest('#timerPauseSession'))toggleSessionPause();if(e.target.closest('#goToWorkout')){setPage('session');return}if(e.target.closest('#finishFromTimer')){finish();return}if(e.target.closest('#guidedPause'))guidedPausePlay();if(e.target.closest('#guidedMinus'))guidedAdjustTimer(-15);if(e.target.closest('#guidedPlus'))guidedAdjustTimer(15);if(e.target.closest('#guidedRestart'))guidedRestartTimer();if(e.target.closest('#guidedSkip'))guidedSkipStep();if(e.target.closest('#guidedWarmDone'))guidedCompleteWarmup();if(e.target.closest('#guidedSetDone'))guidedCompleteSet();if(e.target.closest('#guidedFinish'))finish();if(e.target.closest('#guidedAbandon'))guidedAbandon();if(e.target.closest('#startTimerWorkout')){begin(workoutFor());return}if(e.target.closest('#openTimer')||e.target.closest('#quickTimer')){startTimer(90,'MANUAL REST')}if(e.target.closest('#timerToggle'))toggleTimer();if(e.target.closest('#timerMinus')){timer.left=Math.max(0,timer.left-15);timer.total=Math.max(0,timer.total-15);updateTimer()}if(e.target.closest('#timerPlus')){timer.left+=15;timer.total+=15;updateTimer()}if(e.target.closest('#timerSkip')){timer.left=0;timer.running=false;clearInterval(timer.interval);updateTimer()}if(e.target.closest('#timerClose')){$('#timerDock').classList.add('hidden');clearInterval(timer.interval);timer.running=false}});
+document.addEventListener('input',e=>{if(e.target.matches('[data-field]'))updateSet(e.target);if(e.target.matches('#guidedWeight,#guidedReps')&&db.draft?.guided){const g=db.draft.guided,set=db.draft.exercises[g.exerciseIndex]?.sets[g.setIndex];if(set){set[e.target.id==='guidedWeight'?'weight':'reps']=e.target.value;save()}}if(e.target.id==='sessionNotes'&&db.draft){db.draft.notes=e.target.value;save()}});
 document.addEventListener('change',e=>{if(e.target.matches('[data-warm]')&&db.draft){db.draft.warmups[e.target.dataset.warm]=e.target.checked;save()}if(e.target.id==='unit'){prefs.unit=e.target.value;savePrefs();render()}if(e.target.id==='theme'){prefs.theme=e.target.value;savePrefs();applyTheme();render()}if(e.target.id==='sound'){prefs.sound=e.target.checked;savePrefs()}if(e.target.id==='import'&&e.target.files[0])importData(e.target.files[0]);});
 document.addEventListener('click',e=>{if(e.target.id==='export')exportData();if(e.target.id==='resetDraft'){if(!db.draft){toast('No active workout to reset');return}if(confirm('Discard the unfinished '+db.draft.name+' session?')){db.draft=null;save();render();toast('Unfinished session reset')}}if(e.target.id==='clearData'){if(confirm('Permanently clear all saved workout data on this device? This cannot be undone.')){db={version:1,sessions:[],draft:null,skips:[]};save();render();toast('Workout data cleared')}}});
-load();applyTheme();render();startSessionClock();window.addEventListener('focus',updateSessionClock);document.addEventListener('visibilitychange',updateSessionClock);
+load();applyTheme();render();startSessionClock();setInterval(tickGuided,250);tickGuided();window.addEventListener('focus',updateSessionClock);document.addEventListener('visibilitychange',updateSessionClock);
 if(db.draft&&db.draft.pausedAt===null&&db.draft.paused){/* remain paused until user resumes */}
 })();
