@@ -51,7 +51,6 @@ function buildPlan(name){
  });
  for(let i=0;i<plan.length;i++){
   if(plan[i].kind==='exercise'&&i<plan.length-1)plan[i].restAfter=plan[i].restSeconds;
-  plan[i].next=plan[i+1]||null;
  }
  // Warm-up activities flow one into the next without an inserted break.
  for(let i=0;i<plan.length;i++)if(plan[i].kind==='warmup')plan[i].restAfter=0;
@@ -151,7 +150,7 @@ function stepInfo(step){
  return {title:step.name,subtitle:'CURRENT EXERCISE',plan:step.repTarget+' reps · '+step.setTotal+' sets total',sets:'Set '+(step.setIndex+1)+' of '+step.setTotal,rest:step.restSeconds+' sec rest'};
 }
 function renderActivity(s){
- const step=s.plan[s.index],next=step?.next;
+ const step=s.plan[s.index],next=s.plan[s.index+1]||null;
  if(s.phase==='rest'){
   const nextInfo=stepInfo(next);
   $('activityLabel').textContent='REST TIME';
@@ -189,7 +188,7 @@ function render(){
  $('timerValue').textContent=s?fmt(remaining(s)):'00:00';
  $('timerCaption').textContent=!s?'WAITING TO START':s.phase==='rest'?'RECOVERY · NEXT MOVEMENT SHOWN →':s.phase==='countdown'?'GET INTO POSITION':s.phase==='complete'?'SESSION COMPLETE':'FOLLOW THE MOVEMENT ON THE RIGHT';
  $('totalClock').textContent=s?fmt(duration(s)):'00:00';
- $('stepCount').textContent=s?(s.completedIntervals+(s.phase==='rest'?1:0))+' / '+s.plan.filter(x=>x.kind==='exercise').length:'0 / 0';
+ $('stepCount').textContent=s?(s.completedIntervals+(s.phase==='rest'?1:0))+' / '+s.plan.length:'0 / 0';
  $('progressWorkout').textContent=s?s.name:'NO ACTIVE SESSION';
  $('progressPlan').textContent=s?s.completedSets+' SETS FINISHED':'—';
  const total=s?s.plan.length:1,done=s?(s.index+(s.phase==='rest'?1:0)):0;
