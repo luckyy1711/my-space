@@ -10,3 +10,44 @@ body.light .set-table input,body.light .notes,body.light .setting-row input,body
 body.light .timer-dock{background:#e5eee8;color:var(--text)}
 
 .cal-cell.missed{border-color:#51463a;color:#c9a879}
+
+
+/* Automatic workout session clock */
+.session-clock-inline{display:flex;flex-direction:column;gap:3px;min-width:112px;padding-right:18px;border-right:1px solid var(--line)}
+.session-clock-inline span,.session-clock-inline small{font:9px var(--mono);letter-spacing:.12em;color:var(--dim)}
+.session-clock-inline strong{font:21px var(--mono);letter-spacing:-.05em;color:var(--teal);font-variant-numeric:tabular-nums}
+.session-clock-inline small{color:var(--teal)}
+.timer-page-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,.7fr);gap:14px;align-items:stretch}
+.timer-page-panel{padding:clamp(20px,4vw,36px)}
+.timer-page-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.timer-page-top h2{font-size:23px;letter-spacing:-.04em;margin:8px 0 0}
+.clock-state{font:9px var(--mono);letter-spacing:.14em;padding:7px 10px;border:1px solid var(--line);border-radius:30px;color:var(--teal)}
+.clock-state:before{content:"";display:inline-block;width:5px;height:5px;background:var(--teal);border-radius:50%;margin:0 7px 1px 0}
+.clock-state.paused{color:var(--muted)}
+.clock-state.paused:before{background:var(--dim)}
+.session-clock-large{font:clamp(48px,8.5vw,88px) var(--mono);letter-spacing:-.085em;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--text);margin:42px 0 8px;white-space:nowrap}
+.timer-clock-caption{font:9px var(--mono);letter-spacing:.18em;color:var(--dim)}
+.timer-completion{display:flex;gap:34px;margin:34px 0 16px}
+.timer-completion div{display:flex;flex-direction:column;gap:5px}
+.timer-completion strong{font:19px var(--mono);color:var(--text)}
+.timer-completion span{font:9px var(--mono);letter-spacing:.1em;color:var(--dim)}
+.timer-page-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
+.timer-how{display:flex;flex-direction:column;justify-content:center;padding:26px}
+.timer-how h3{font-size:18px;margin:14px 0 8px}
+.timer-how p{font-size:12px;line-height:1.8;color:var(--muted);margin:0 0 12px}
+.timer-how-foot{display:flex;align-items:center;gap:8px;font:8px var(--mono);letter-spacing:.1em;color:var(--dim);margin-top:22px}
+.timer-empty{max-width:700px;padding:clamp(24px,5vw,48px)}
+.timer-empty-mark{font-size:32px;color:var(--teal);margin-bottom:20px}
+.timer-empty h2{font-size:24px;margin:10px 0}
+.timer-empty>.btn{margin-top:22px}
+.timer-last{font:9px var(--mono);letter-spacing:.09em;color:var(--dim);margin-top:24px}
+@media(max-width:850px){.timer-page-grid{grid-template-columns:1fr}}
+@media(max-width:580px){
+ .session-clock-inline{min-width:100%;padding:0 0 10px;border-right:0;border-bottom:1px solid var(--line)}
+ .session-clock-inline strong{font-size:19px}
+ .session-clock-large{font-size:clamp(43px,12vw,64px);margin:32px 0 8px}
+ .timer-completion{gap:22px}
+ .timer-completion strong{font-size:16px}
+ .timer-page-actions>*{flex:1}
+ .sidebar nav .nav-item{width:16.6667%;font-size:7px!important}
+}
